@@ -1,0 +1,43 @@
+{
+ "id": "shardingsphereelasticjobelasticjoblitecore90e3a7f",
+ "study": "main (flaky test first)",
+ "category": "OD",
+ "kind": "llm",
+ "target_class": "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenter",
+ "source": "elastic-job-lite-core/src/main/java/io/elasticjob/lite/reg/zookeeper/ZookeeperRegistryCenter.java",
+ "method": "persist",
+ "description": "The create/update branches are reversed, so persisting a missing node attempts to update it and persisting an existing node attempts to create it.",
+ "issue": {
+  "title": "persist fails for both new and existing registry entries",
+  "body": "Calling `persist` does not reliably create or update a registry entry. For a key that does not exist yet, the call attempts to update it and can fail with `NoNode` (including when creating a nested path). For a key that already exists, it attempts to create it again instead of replacing its value, so the stored value is not updated.\n\nFor example, I expect this to create the entry on the first call and replace its value on the second:\n\n```java\nregistryCenter.persist(\"/jobs/example\", \"before\");\nregistryCenter.persist(\"/jobs/example\", \"after\");\n```\n\nAfterward, reading the key should return `after`; instead, creation or updating fails depending on whether the key already exists. This also causes callers that rely on `persist` to initialize registry data to fail."
+ },
+ "detecting_tests": [
+  "io.elasticjob.lite.internal.monitor.MonitorServiceEnableTest#assertMonitorWithCommand",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterForAuthTest#assertInitWithDigestSuccess",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertPersist",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertPersistEphemeral",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertUpdate",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterQueryWithoutCacheTest#assertGetRegistryCenterTime",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterQueryWithoutCacheTest#assertIsExisted"
+ ],
+ "standalone_detecting_tests": [
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertPersist",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertPersistEphemeral",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertUpdate"
+ ],
+ "named_test": "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertPersist",
+ "held_out": [
+  "io.elasticjob.lite.internal.monitor.MonitorServiceEnableTest#assertMonitorWithCommand",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterForAuthTest#assertInitWithDigestSuccess",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertPersistEphemeral",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertUpdate",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterQueryWithoutCacheTest#assertGetRegistryCenterTime",
+  "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterQueryWithoutCacheTest#assertIsExisted"
+ ],
+ "flaky_test": "io.elasticjob.lite.reg.zookeeper.ZookeeperRegistryCenterModifyTest#assertPersistEphemeralSequential",
+ "candidates_examined": 2,
+ "rejections": {
+  "killed by 1": 1,
+  "passed": 1
+ }
+}

@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
 REPORTS = ROOT / "reports" / "milestone1"     # selection, pilot (frozen after Milestone 1)
 REPORTS2 = ROOT / "reports" / "milestone2"    # bug-based instances, main and prompt studies
+REPORTS3 = ROOT / "reports" / "milestone3"    # task-first arm, annotation, RQ3/RQ4 analysis, report draft
 
 DATA = ROOT / "data"
 META = DATA / "reproflake" / "meta"

@@ -1,0 +1,40 @@
+{
+ "id": "commonslang1163e17testReflectionHashCodeExcludeFields",
+ "study": "main (flaky test first)",
+ "category": "ID",
+ "kind": "llm",
+ "target_class": "org.apache.commons.lang3.builder.HashCodeBuilder",
+ "source": "src/main/java/org/apache/commons/lang3/builder/HashCodeBuilder.java",
+ "method": "append",
+ "description": "Reverses the boolean contribution, so true and false produce the opposite values from the documented behavior.",
+ "issue": {
+  "title": "Boolean values produce incorrect hashes",
+  "body": "Appending a boolean to `HashCodeBuilder` produces a hash that differs from the expected result. The same issue occurs when booleans are included in an array or nested array.\n\n```java\nint hash = new HashCodeBuilder()\n    .append(true)\n    .toHashCode();\n```\n\nBoolean values should contribute to the hash according to the builder\u2019s established boolean handling, but the current results are incorrect for both `true` and `false`. This makes hashes for objects or arrays containing booleans differ from their expected values."
+ },
+ "detecting_tests": [
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBoolean",
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBooleanArray",
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBooleanArrayAsObject",
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBooleanMultiArray"
+ ],
+ "standalone_detecting_tests": [
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBoolean",
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBooleanArray",
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBooleanArrayAsObject",
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBooleanMultiArray"
+ ],
+ "named_test": "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBoolean",
+ "held_out": [
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBooleanArray",
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBooleanArrayAsObject",
+  "org.apache.commons.lang3.builder.HashCodeBuilderTest#testBooleanMultiArray"
+ ],
+ "flaky_test": "org.apache.commons.lang3.builder.HashCodeBuilderTest#testReflectionHashCodeExcludeFields",
+ "candidates_examined": 5,
+ "rejections": {
+  "killed by 0": 2,
+  "does not compile": 1,
+  "killed by 1": 1,
+  "passed": 1
+ }
+}

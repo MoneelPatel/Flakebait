@@ -1,0 +1,11 @@
+--- a/src/main/java/com/j256/ormlite/table/SchemaUtils.java
++++ b/src/main/java/com/j256/ormlite/table/SchemaUtils.java
+@@ -266,7 +266,7 @@
+ 		if (ifNotExists && databaseType.isCreateIfNotExistsSupported()) {
+ 			sb.append("IF NOT EXISTS ");
+ 		}
+-		databaseType.appendEscapedEntityName(sb, schemaName);
++		databaseType.appendEscapedEntityName(sb, schemaName + "_");
+ 		databaseType.appendCreateSchemaSuffix(sb);
+ 		statements.add(sb.toString());
+ 	}

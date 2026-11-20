@@ -1,0 +1,11 @@
+--- a/core/src/main/java/org/everit/json/schema/ObjectSchema.java
++++ b/core/src/main/java/org/everit/json/schema/ObjectSchema.java
+@@ -215,7 +215,7 @@
+         this.minProperties = builder.minProperties;
+         this.maxProperties = builder.maxProperties;
+         this.propertyDependencies = copyMap(builder.propertyDependencies);
+-        this.schemaDependencies = copyMap(builder.schemaDependencies);
++        this.schemaDependencies = copyMap(Collections.emptyMap());
+         this.requiresObject = builder.requiresObject;
+         this.patternProperties = copyMap(builder.patternProperties);
+         this.propertyNameSchema = builder.propertyNameSchema;

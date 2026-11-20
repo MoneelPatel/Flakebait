@@ -1,0 +1,11 @@
+--- a/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java
++++ b/hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java
+@@ -210,7 +210,7 @@
+    * @return the cookie path to use for the HTTP cookie.
+    */
+   protected String getCookiePath() {
+-    return cookiePath;
++    return cookieDomain;
+   }
+ 
+   /**

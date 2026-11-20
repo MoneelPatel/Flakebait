@@ -1,0 +1,11 @@
+--- a/core/src/main/java/com/pholser/junit/quickcheck/internal/generator/GeneratorRepository.java
++++ b/core/src/main/java/com/pholser/junit/quickcheck/internal/generator/GeneratorRepository.java
+@@ -350,7 +350,7 @@
+             matches.addAll(candidates);
+         } else {
+             for (Generator<?> each : candidates) {
+-                if (each.canGenerateForParametersOfTypes(typeParameters))
++                if (!each.canGenerateForParametersOfTypes(typeParameters))
+                     matches.add(each);
+             }
+         }

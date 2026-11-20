@@ -1,0 +1,53 @@
+{
+ "id": "quickcheckce2",
+ "study": "main (flaky test first)",
+ "category": "NIO",
+ "kind": "llm",
+ "target_class": "com.pholser.junit.quickcheck.internal.ParameterTypeContext",
+ "source": "core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java",
+ "method": "parameterIndex",
+ "description": "Parameters are mapped in reverse order, causing generic resolution to use the wrong parameter type for methods and constructors with multiple parameters.",
+ "issue": {
+  "title": "Generators are associated with the wrong parameters in multi-argument properties",
+  "body": "When I run a property or create an object through a constructor with multiple parameters, parameter-specific generator configuration is not applied to the parameter it belongs to. The generated arguments appear to use configuration intended for different positions, so properties that work with the correct generators fail when run with several parameters. This also affects cases where the parameters have different types or generator requirements.\n\nFor example, a property with two parameters that each request a different generator should receive a value from the corresponding generator for each parameter. Instead, the generators are effectively assigned to the opposite positions. Single-parameter properties do not show this problem. I see the same behavior when exercising constructor parameters."
+ },
+ "detecting_tests": [
+  "com.pholser.junit.quickcheck.ComposedObjectsTest#askingForGeneratorsByConstructor",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfArrayTypeAndTypeWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfParameterizedAndNotTypesWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfSameArrayType",
+  "com.pholser.junit.quickcheck.PropertyParameterGenerationByConstructorTest#autoGeneration",
+  "com.pholser.junit.quickcheck.ReproIssue175Test#givesAllArgsAChanceToShrink",
+  "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.SamplingOnlyFromAGivenSetTest#manyParameters"
+ ],
+ "standalone_detecting_tests": [
+  "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#manyParameters"
+ ],
+ "named_test": "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#manyParameters",
+ "held_out": [
+  "com.pholser.junit.quickcheck.ComposedObjectsTest#askingForGeneratorsByConstructor",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfArrayTypeAndTypeWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfParameterizedAndNotTypesWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfSameArrayType",
+  "com.pholser.junit.quickcheck.PropertyParameterGenerationByConstructorTest#autoGeneration",
+  "com.pholser.junit.quickcheck.ReproIssue175Test#givesAllArgsAChanceToShrink",
+  "com.pholser.junit.quickcheck.SamplingOnlyFromAGivenSetTest#manyParameters"
+ ],
+ "flaky_test": "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#wrapperChars",
+ "candidates_examined": 5,
+ "rejections": {
+  "does not compile": 1,
+  "killed by 0": 1,
+  "killed by 1": 2,
+  "passed": 1
+ }
+}

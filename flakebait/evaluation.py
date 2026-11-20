@@ -76,15 +76,23 @@ def validate(instance: Path, log=print) -> dict:
     shutil.rmtree(work, ignore_errors=True)
     rf.copy_tree(instance / "pristine", work / "instance")
     rf.copy_tree(instance / "pristine", work / "reference")
-    (work / "reference" / meta["source"]).write_text(
-        (instance / "reference_source.txt").read_text(encoding="utf-8", errors="surrogateescape"),
-        encoding="utf-8", errors="surrogateescape")
+    if meta.get("reference_patch"):   # task-first arm: the real fix, possibly over several files
+        if not rf.apply_patch(work / "reference", instance / meta["reference_patch"]):
+            return {"instance": meta["instance"], "valid": False, "why": "reference.patch does not apply"}
+    else:
+        (work / "reference" / meta["source"]).write_text(
+            (instance / "reference_source.txt").read_text(encoding="utf-8", errors="surrogateescape"),
+            encoding="utf-8", errors="surrogateescape")
+    # INJ (task-first arm): the injected test is itself broken by the bug, so its two configurations are checked
+    # on the reference solution, where the bug is fixed.
+    inj = meta["category"] == "INJ"
+    flaky_base = "reference" if inj else "instance"
     delay_tree = None
     if meta.get("delay_patch"):
-        rf.copy_tree(instance / "pristine", work / "instance_delay")
-        if not rf.apply_patch(work / "instance_delay", instance / meta["delay_patch"]):
+        rf.copy_tree(work / flaky_base, work / f"{flaky_base}_delay")
+        if not rf.apply_patch(work / f"{flaky_base}_delay", instance / meta["delay_patch"]):
             return {"instance": meta["instance"], "valid": False, "why": "delay.patch does not apply"}
-        delay_tree = "instance_delay"
+        delay_tree = f"{flaky_base}_delay"
     subprocess_cp_m2(ws.m2, work / "m2")
     row = {"instance": meta["instance"], "category": c.category, "level": meta["level"], "arm": meta["arm"]}
     start = time.time()
@@ -92,7 +100,7 @@ def validate(instance: Path, log=print) -> dict:
         repro = Repro(c, box, work, build_mode=meta.get("build_mode"))
         repro.share_install("reference", "instance")   # they differ only in the target class
         if delay_tree and patch_stays_in_module(instance / meta["delay_patch"], c.module):
-            repro.share_install("instance_delay", "instance")
+            repro.share_install(delay_tree, flaky_base)
         ref = repro.run_suite("reference", timeout=1200)
         deterministic = set(json.loads((EVAL_DIR / meta["deterministic_tests_file"]).read_text()))
         passing_ref = {t for t, o in ref.reports.items() if o.passed}
@@ -123,7 +131,7 @@ def validate(instance: Path, log=print) -> dict:
                 break
         row["named_test"] = meta["named_test"]
 
-        fail_tree = delay_tree or "instance"
+        fail_tree = delay_tree or flaky_base
         if meta["arm"] == "control":
             passes = 0
             for _ in range(CONTROL_REPEATS):
@@ -134,10 +142,12 @@ def validate(instance: Path, log=print) -> dict:
             row["flaky_test_ok"] = passes == CONTROL_REPEATS
         else:
             fails = sum(repro.run(fail_tree, FAILING).status in ("failure", "error") for _ in range(FLAKY_REPEATS))
-            passes = sum(repro.run("instance", PASSING).status == "pass" for _ in range(FLAKY_REPEATS))
+            # INJ has no selection step, so its passing configuration gets the full 20/20 determinism check here.
+            n_pass = CONTROL_REPEATS if inj else FLAKY_REPEATS
+            passes = sum(repro.run(flaky_base, PASSING).status == "pass" for _ in range(n_pass))
             row["flaky_test_check"] = (f"flaky: failing config failed {fails}/{FLAKY_REPEATS}, "
-                                      f"passing passed {passes}/{FLAKY_REPEATS}")
-            row["flaky_test_ok"] = fails == FLAKY_REPEATS and passes == FLAKY_REPEATS
+                                      f"passing passed {passes}/{n_pass}")
+            row["flaky_test_ok"] = fails == FLAKY_REPEATS and passes == n_pass
     row["prompt_clean"] = not meta.get("prompt_forbidden_hits")
     row["valid"] = all(row[k] for k in ("reference_success", "instance_fails_check", "named_test_fails",
                                         "flaky_test_ok", "prompt_clean"))
@@ -155,12 +165,13 @@ def main() -> None:
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--instances", nargs="*")
     ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--out", help="validation CSV (default reports/milestone2/instance_validation.csv)")
     args = ap.parse_args()
     names = args.instances or sorted(p.name for p in paths.INSTANCES.iterdir() if (p / "meta.json").exists())
     fields = ["instance", "category", "level", "arm", "reference_success", "required_tests",
               "instance_fails_check", "named_test_fails", "flaky_test_check", "flaky_test_ok", "prompt_clean",
               "valid", "why", "minutes"]
-    out = paths.REPORTS2 / "instance_validation.csv"
+    out = Path(args.out) if args.out else paths.REPORTS2 / "instance_validation.csv"
     lock = threading.Lock()
 
     def one(n: str) -> None:

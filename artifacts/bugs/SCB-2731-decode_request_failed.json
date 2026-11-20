@@ -1,0 +1,37 @@
+{
+ "id": "SCB-2731-decode_request_failed",
+ "study": "main (flaky test first)",
+ "category": "ID",
+ "kind": "llm",
+ "target_class": "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilter",
+ "source": "common/common-rest/src/main/java/org/apache/servicecomb/common/rest/filter/inner/RestServerCodecFilter.java",
+ "method": "onFilter",
+ "description": "Return the producer response without encoding it into the HTTP response.",
+ "issue": {
+  "title": "Server response headers are not processed by the response codec",
+  "body": "When a REST endpoint returns a response, `RestServerCodecFilter` does not run the response through the normal encoding step. As a result, response-header encoding is never invoked, and the codec\u2019s usual handling of headers\u2014including excluding `Content-Length` and `Transfer-Encoding` from header encoding\u2014is skipped.\n\nI expect the filter to encode the response after the downstream handler completes, so the response headers are processed before the response is sent. Instead, the response bypasses that step entirely."
+ },
+ "detecting_tests": [
+  "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_encode_response_header",
+  "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_not_encode_content_length_header",
+  "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_not_encode_transfer_encoding_header"
+ ],
+ "standalone_detecting_tests": [
+  "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_encode_response_header",
+  "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_not_encode_content_length_header",
+  "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_not_encode_transfer_encoding_header"
+ ],
+ "named_test": "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_not_encode_content_length_header",
+ "held_out": [
+  "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_encode_response_header",
+  "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_not_encode_transfer_encoding_header"
+ ],
+ "flaky_test": "org.apache.servicecomb.common.rest.filter.inner.RestServerCodecFilterTest#should_convert_exception_to_response_when_decode_request_failed",
+ "candidates_examined": 4,
+ "rejections": {
+  "no killer in the flaky test's class": 1,
+  "does not compile": 1,
+  "killed by 1": 1,
+  "passed": 1
+ }
+}

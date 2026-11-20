@@ -1,0 +1,64 @@
+{
+ "id": "quickcheckc1c18",
+ "study": "main (flaky test first)",
+ "category": "NIO",
+ "kind": "llm",
+ "target_class": "com.pholser.junit.quickcheck.internal.ParameterTypeContext",
+ "source": "core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java",
+ "method": "isEnum",
+ "description": "Reverses the enum assignability check, so enum parameter types are not recognized as enums.",
+ "issue": {
+  "title": "Enum parameters are not recognized during property generation",
+  "body": "When I use an enum as a property parameter, quickcheck does not handle the parameter as an enum. I expect it to generate values from the enum constants and run the property normally, but the property\u2019s trials fail instead. The same issue occurs when the enum parameter is combined with other parameters or has constraints.\n\n```java\nenum Status { READY, DONE }\n\n@Property\npublic boolean acceptsStatus(Status status) {\n    return status != null;\n}\n```\n\nThis should be treated as a regular enum property, whether or not the enum is otherwise marked with a constraint."
+ },
+ "detecting_tests": [
+  "com.pholser.junit.quickcheck.ComposedObjectsTest#askingForRawComponentizedType",
+  "com.pholser.junit.quickcheck.EnumPropertyParameterTypesTest#usesRegularTrialCount",
+  "com.pholser.junit.quickcheck.EnumPropertyParameterTypesTest#whenConstrained",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#enums",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#enumsUnmarked",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.GenericArrayPropertyParameterTypesTest#arrayOfBoxOfHuh",
+  "com.pholser.junit.quickcheck.GenericArrayPropertyParameterTypesTest#arrayOfUnresolvedType",
+  "com.pholser.junit.quickcheck.PropertyParameterGenerationByConstructorTest#autoGenerationOnUnresolvedGenericType",
+  "com.pholser.junit.quickcheck.PropertyParameterGenerationByFieldsTest#autoGenerationWithUnresolvedTypeVariablesInFields",
+  "com.pholser.junit.quickcheck.PropertyParameterMarkedWithSuperfluousConfigurationTest#parameterMarkedWithUnexpectedConfiguration",
+  "com.pholser.junit.quickcheck.ResolvingGenericPropertyParameterTypesTest#unresolvedFirstAndSecond",
+  "com.pholser.junit.quickcheck.ResolvingGenericPropertyParameterTypesTest#unresolvedPairOfPair",
+  "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#enums",
+  "com.pholser.junit.quickcheck.internal.generator.MissingGeneratorForGivenTypeTest#missing"
+ ],
+ "standalone_detecting_tests": [
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#enums",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum"
+ ],
+ "named_test": "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum",
+ "held_out": [
+  "com.pholser.junit.quickcheck.ComposedObjectsTest#askingForRawComponentizedType",
+  "com.pholser.junit.quickcheck.EnumPropertyParameterTypesTest#usesRegularTrialCount",
+  "com.pholser.junit.quickcheck.EnumPropertyParameterTypesTest#whenConstrained",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#enums",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#enumsUnmarked",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.GenericArrayPropertyParameterTypesTest#arrayOfBoxOfHuh",
+  "com.pholser.junit.quickcheck.GenericArrayPropertyParameterTypesTest#arrayOfUnresolvedType",
+  "com.pholser.junit.quickcheck.PropertyParameterGenerationByConstructorTest#autoGenerationOnUnresolvedGenericType",
+  "com.pholser.junit.quickcheck.PropertyParameterGenerationByFieldsTest#autoGenerationWithUnresolvedTypeVariablesInFields",
+  "com.pholser.junit.quickcheck.PropertyParameterMarkedWithSuperfluousConfigurationTest#parameterMarkedWithUnexpectedConfiguration",
+  "com.pholser.junit.quickcheck.ResolvingGenericPropertyParameterTypesTest#unresolvedFirstAndSecond",
+  "com.pholser.junit.quickcheck.ResolvingGenericPropertyParameterTypesTest#unresolvedPairOfPair",
+  "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#enums",
+  "com.pholser.junit.quickcheck.internal.generator.MissingGeneratorForGivenTypeTest#missing"
+ ],
+ "flaky_test": "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#wrapperLongs",
+ "candidates_examined": 18,
+ "rejections": {
+  "does not compile": 1,
+  "changes the flaky test's behavior": 3,
+  "no killer in the flaky test's class": 5,
+  "killed by 0": 7,
+  "killed by 1": 1,
+  "passed": 1
+ }
+}

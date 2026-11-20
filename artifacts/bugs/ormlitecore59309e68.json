@@ -1,0 +1,32 @@
+{
+ "id": "ormlitecore59309e68",
+ "study": "main (flaky test first)",
+ "category": "OD",
+ "kind": "llm",
+ "target_class": "com.j256.ormlite.misc.TransactionManager",
+ "source": "src/main/java/com/j256/ormlite/misc/TransactionManager.java",
+ "method": "callInTransaction",
+ "description": "A nested transaction commits its savepoint instead of releasing it, which can commit work before the outer transaction completes.",
+ "issue": {
+  "title": "Nested transactions commit instead of releasing their savepoint",
+  "body": "When I run a transaction inside another transaction using `TransactionManager.callInTransaction`, the inner transaction does not behave as a nested scope. For example:\n\n```java\nmanager.callInTransaction(() -> {\n    manager.callInTransaction(() -> {\n        // Perform work in the nested transaction\n        return null;\n    });\n    // Continue the outer transaction\n    return null;\n});\n```\n\nI expect a successful inner transaction to release its savepoint and leave the outer transaction in control of the overall commit or rollback. Instead, the inner transaction is committed, and the outer transaction no longer behaves as expected. This also means code relying on the savepoint being released after a nested transaction cannot observe that operation."
+ },
+ "detecting_tests": [
+  "com.j256.ormlite.misc.TransactionManagerTest#testNestedTransactions",
+  "com.j256.ormlite.misc.TransactionManagerTest#testNestedTransactionsReleaseFails"
+ ],
+ "standalone_detecting_tests": [
+  "com.j256.ormlite.misc.TransactionManagerTest#testNestedTransactions",
+  "com.j256.ormlite.misc.TransactionManagerTest#testNestedTransactionsReleaseFails"
+ ],
+ "named_test": "com.j256.ormlite.misc.TransactionManagerTest#testNestedTransactionsReleaseFails",
+ "held_out": [
+  "com.j256.ormlite.misc.TransactionManagerTest#testNestedTransactions"
+ ],
+ "flaky_test": "com.j256.ormlite.misc.TransactionManagerTest#testSpringWiredRollBack",
+ "candidates_examined": 2,
+ "rejections": {
+  "does not compile": 1,
+  "passed": 1
+ }
+}

@@ -1,0 +1,11 @@
+--- a/common/common-rest/src/main/java/org/apache/servicecomb/common/rest/filter/inner/RestServerCodecFilter.java
++++ b/common/common-rest/src/main/java/org/apache/servicecomb/common/rest/filter/inner/RestServerCodecFilter.java
+@@ -63,7 +63,7 @@
+         .thenAccept(this::decodeRequest)
+         .thenCompose(v -> invokeNext(invocation, nextNode))
+         .exceptionally(exception -> toProducerResponse(invocation, exception))
+-        .thenCompose(response -> encodeResponse(invocation, response));
++        .thenCompose(response -> CompletableFuture.completedFuture(response));
+   }
+ 
+   protected CompletableFuture<Response> invokeNext(Invocation invocation, FilterNode nextNode) {

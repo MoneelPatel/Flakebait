@@ -1,0 +1,34 @@
+{
+ "id": "JSONjava1be6ee3queryByEmptyKeySubObject",
+ "study": "main (flaky test first)",
+ "category": "ID",
+ "kind": "llm",
+ "target_class": "org.json.JSONPointer",
+ "source": "src/main/java/org/json/JSONPointer.java",
+ "method": "<init>",
+ "description": "Use conjunction instead of disjunction when recognizing root pointers, so neither empty root representation is accepted.",
+ "issue": {
+  "title": "JSONPointer rejects empty and root fragment pointers",
+  "body": "Constructing a `JSONPointer` for the document root fails when the pointer is empty or is `#`:\n\n```java\nnew JSONPointer(\"\");\nnew JSONPointer(\"#\");\n```\n\nBoth forms should represent the root of the JSON document. Instead, construction throws an exception saying the pointer should start with `/` or `#/`. This also prevents converting an empty pointer back to its string representation. Please allow both root-pointer forms to be constructed."
+ },
+ "detecting_tests": [
+  "org.json.junit.JSONPointerTest#emptyPointer",
+  "org.json.junit.JSONPointerTest#emptyPointerToString",
+  "org.json.junit.JSONPointerTest#uriFragmentNotationRoot"
+ ],
+ "standalone_detecting_tests": [
+  "org.json.junit.JSONPointerTest#emptyPointer",
+  "org.json.junit.JSONPointerTest#emptyPointerToString",
+  "org.json.junit.JSONPointerTest#uriFragmentNotationRoot"
+ ],
+ "named_test": "org.json.junit.JSONPointerTest#emptyPointer",
+ "held_out": [
+  "org.json.junit.JSONPointerTest#emptyPointerToString",
+  "org.json.junit.JSONPointerTest#uriFragmentNotationRoot"
+ ],
+ "flaky_test": "org.json.junit.JSONPointerTest#queryByEmptyKeySubObject",
+ "candidates_examined": 1,
+ "rejections": {
+  "passed": 1
+ }
+}

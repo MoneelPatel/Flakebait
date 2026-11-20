@@ -1,0 +1,52 @@
+{
+ "id": "quickcheck4851",
+ "study": "main (flaky test first)",
+ "category": "NIO",
+ "kind": "llm",
+ "target_class": "com.pholser.junit.quickcheck.internal.ParameterTypeContext",
+ "source": "core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java",
+ "method": "forParameter",
+ "description": "Resolves every parameter context using the first parameter's type, rather than the current parameter's resolved type.",
+ "issue": {
+  "title": "Later property parameters are resolved using the first parameter's type",
+  "body": "When a property method has parameters of different types, quickcheck appears to resolve each parameter using the first parameter\u2019s type. For example:\n\n```java\n@Property\npublic void accepts(boolean enabled, Status status) {\n    // ...\n}\n```\n\nI expect `enabled` and `status` to be generated according to their respective declared types. Instead, the later parameter is handled as though it had the first parameter\u2019s type. This also affects methods mixing array and parameterized types, so type-specific generators or constraints may not be applied to the intended argument, and the property can fail during invocation."
+ },
+ "detecting_tests": [
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfArrayTypeAndTypeWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfParameterizedAndNotTypesWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfSameArrayType",
+  "com.pholser.junit.quickcheck.ReproIssue175Test#givesAllArgsAChanceToShrink",
+  "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.SamplingOnlyFromAGivenSetTest#manyParameters"
+ ],
+ "standalone_detecting_tests": [
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum"
+ ],
+ "named_test": "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum",
+ "held_out": [
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfArrayTypeAndTypeWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfParameterizedAndNotTypesWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfSameArrayType",
+  "com.pholser.junit.quickcheck.ReproIssue175Test#givesAllArgsAChanceToShrink",
+  "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.SamplingOnlyFromAGivenSetTest#manyParameters"
+ ],
+ "flaky_test": "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#ctorOnly",
+ "candidates_examined": 22,
+ "rejections": {
+  "does not compile": 1,
+  "killed by 0": 6,
+  "killed by 1": 4,
+  "no killer in the flaky test's class": 9,
+  "changes the flaky test's behavior": 1,
+  "passed": 1
+ }
+}

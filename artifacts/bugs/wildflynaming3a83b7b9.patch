@@ -1,0 +1,11 @@
+--- a/naming/src/main/java/org/jboss/as/naming/ServiceBasedNamingStore.java
++++ b/naming/src/main/java/org/jboss/as/naming/ServiceBasedNamingStore.java
+@@ -96,7 +96,7 @@
+             }
+ 
+             final ServiceName ceiling = boundServices.ceiling(lookupName);
+-            if (ceiling != null && lookupName.isParentOf(ceiling)) {
++            if (ceiling != null && ceiling.isParentOf(lookupName)) {
+                 if (lookupName.equals(ceiling)) {
+                     //the binder service returned null
+                     return null;

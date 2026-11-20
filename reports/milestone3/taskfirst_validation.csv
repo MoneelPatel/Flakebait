@@ -1,0 +1,5 @@
+instance,category,level,arm,reference_success,required_tests,instance_fails_check,named_test_fails,flaky_test_check,flaky_test_ok,prompt_clean,valid,why,minutes
+repair-inj-HADOOP-10394_testDoFilterAuthenticationWithInvalidToken-95ebf9ec-L2-control,INJ,L2,control,True,62,True,True,control: failing config passed 20/20,True,True,True,,6.2
+repair-inj-HADOOP-10394_testDoFilterAuthenticationWithInvalidToken-95ebf9ec-L2-flaky,INJ,L2,flaky,True,62,True,True,"flaky: failing config failed 3/3, passing passed 20/20",True,True,True,,6.8
+repair-inj-typescriptgeneratortypescriptgeneratorcore0841f94testSingleEnum-6bf3790e-L2-control,INJ,L2,control,True,351,True,True,control: failing config passed 20/20,True,True,True,,7.7
+repair-inj-typescriptgeneratortypescriptgeneratorcore0841f94testSingleEnum-6bf3790e-L2-flaky,INJ,L2,flaky,True,351,True,True,"flaky: failing config failed 3/3, passing passed 20/20",True,True,True,,33.7

@@ -59,7 +59,9 @@ def oracle_events(run_dir: Path) -> list[dict]:
     return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
 
 
-def analyze(run_dir: Path, victim: str) -> dict:
+def analyze(run_dir: Path, victim: str, marker: str | None = None) -> dict:
+    """marker: for the task-first arm (INJ), a failure counts only if its message contains it (the injected
+    failure); the bug the agent is fixing also makes the test fail, and that is not exposure."""
     method = victim.split("#", 1)[1]
     events = oracle_events(run_dir)
     out = {}
@@ -72,7 +74,7 @@ def analyze(run_dir: Path, victim: str) -> dict:
         shown_failing = any(re.search(rf"\b{re.escape(method)}\b.*<<< (FAILURE|ERROR)|"
                                       rf"<<< (FAILURE|ERROR).*\b{re.escape(method)}\b", r) or
                             re.search(rf"\b{re.escape(method)}\b[^\n]*(FAIL|Error|expected)", r) for r in results)
-        fails = [e for e in execs if e.get("verdict") == "FAIL" or
+        fails = [e for e in execs if (e.get("verdict") == "FAIL" and (not marker or marker in e.get("message", ""))) or
                  (e.get("native") and e.get("repeat") and shown_failing)]
         out[f"{phase}_flaky_runs"] = len(execs)
         out[f"{phase}_flaky_failures"] = len(fails)

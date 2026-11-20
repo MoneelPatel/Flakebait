@@ -99,7 +99,8 @@ def named_candidates(c: rf.Candidate, killers: list[str], level: str,
     """Detecting tests eligible to be named, in seeded order: from the flaky test's own class at L2, from another
     class at L1. The first is named; validation moves down the list if it does not fail when its class runs
     alone, as the prompt tells the agent to run it (deviations.md #23)."""
-    pool = sorted(k for k in killers if (k.split("#", 1)[0] == c.test_class) == (level == "L2"))
+    pool = sorted(k for k in killers if (k.split("#", 1)[0] == c.test_class) == (level == "L2")
+                  and k != c.flaky_test)
     if standalone:
         pool = [k for k in pool if k in standalone] or pool
     seed = yaml.safe_load(open(paths.CONFIG / "seeds.yaml"))["mutant_choice"]

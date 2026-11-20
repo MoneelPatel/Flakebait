@@ -1,0 +1,36 @@
+{
+ "id": "pulsarpulsarclientc3292a6testKeyValueSchemaInfoToString",
+ "study": "main (flaky test first)",
+ "category": "ID",
+ "kind": "llm",
+ "target_class": "org.apache.pulsar.client.impl.schema.KeyValueSchemaInfo",
+ "source": "pulsar-client/src/main/java/org/apache/pulsar/client/impl/schema/KeyValueSchemaInfo.java",
+ "method": "encodeSubSchemaInfoToParentSchemaProperties",
+ "description": "Serialize the accumulated parent properties instead of the child schema's properties, so decoded child properties are incorrect.",
+ "issue": {
+  "title": "Key/value schema properties are not preserved when encoding",
+  "body": "When I create a key/value schema whose component schemas have custom properties and encode it as a `SchemaInfo`, the custom properties are not preserved in the resulting schema metadata. For example, with component properties `foo.key1=value` and `foo.key2=value`, I expect the encoded schema properties to contain `{\"foo.key1\":\"value\",\"foo.key2\":\"value\"}`. Instead, they contain `{\"key.schema.name\":\"foo\",\"key.schema.type\":\"AVRO\"}`.\n\nThis also affects converting the encoded schema info back into a key/value schema: the component properties no longer match the original values. It makes schema metadata unreliable for callers that use properties to identify or configure their schemas."
+ },
+ "detecting_tests": [
+  "org.apache.pulsar.client.impl.schema.KeyValueSchemaInfoTest#encodeDecodeKeyValueSchemaInfo",
+  "org.apache.pulsar.client.impl.schema.KeyValueSchemaInfoTest#encodeDecodeNestedKeyValueSchemaInfo",
+  "org.apache.pulsar.client.impl.schema.KeyValueSchemaTest#testFillParametersToSchemainfo",
+  "org.apache.pulsar.client.impl.schema.SchemaInfoTest#testSchemaInfoToString"
+ ],
+ "standalone_detecting_tests": [
+  "org.apache.pulsar.client.impl.schema.KeyValueSchemaInfoTest#encodeDecodeKeyValueSchemaInfo",
+  "org.apache.pulsar.client.impl.schema.KeyValueSchemaInfoTest#encodeDecodeNestedKeyValueSchemaInfo"
+ ],
+ "named_test": "org.apache.pulsar.client.impl.schema.KeyValueSchemaInfoTest#encodeDecodeNestedKeyValueSchemaInfo",
+ "held_out": [
+  "org.apache.pulsar.client.impl.schema.KeyValueSchemaInfoTest#encodeDecodeKeyValueSchemaInfo",
+  "org.apache.pulsar.client.impl.schema.KeyValueSchemaTest#testFillParametersToSchemainfo",
+  "org.apache.pulsar.client.impl.schema.SchemaInfoTest#testSchemaInfoToString"
+ ],
+ "flaky_test": "org.apache.pulsar.client.impl.schema.KeyValueSchemaInfoTest#testKeyValueSchemaInfoToString",
+ "candidates_examined": 2,
+ "rejections": {
+  "killed by 0": 1,
+  "passed": 1
+ }
+}

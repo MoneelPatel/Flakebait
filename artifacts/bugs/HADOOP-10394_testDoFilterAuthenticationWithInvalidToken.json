@@ -1,0 +1,34 @@
+{
+ "id": "HADOOP-10394_testDoFilterAuthenticationWithInvalidToken",
+ "study": "main (flaky test first)",
+ "category": "TD",
+ "kind": "llm",
+ "target_class": "org.apache.hadoop.security.authentication.server.AuthenticationFilter",
+ "source": "hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java",
+ "method": "getCookiePath",
+ "description": "The cookie path accessor returns the configured domain, causing cookies to be issued with the wrong path.",
+ "issue": {
+  "title": "Authentication cookie uses the domain as its path",
+  "body": "When configuring `AuthenticationFilter` with a cookie path of `/bar` and a cookie domain of `.foo.com`, the cookie is emitted with `.foo.com` as its path instead of `/bar`. The configured cookie domain should affect the cookie\u2019s domain attribute, not replace its path.\n\nFor example, after initializing the filter with those settings and making an authenticated request, I expect the authentication cookie to be scoped to `/bar`. Instead, its path is `.foo.com`, so it is not scoped to the configured URL path."
+ },
+ "detecting_tests": [
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticationWithDomainPath",
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testInit"
+ ],
+ "standalone_detecting_tests": [
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticationWithDomainPath",
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testInit"
+ ],
+ "named_test": "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticationWithDomainPath",
+ "held_out": [
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testInit"
+ ],
+ "flaky_test": "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticationWithInvalidToken",
+ "candidates_examined": 7,
+ "rejections": {
+  "does not compile": 1,
+  "changes the flaky test's behavior": 2,
+  "killed by 0": 3,
+  "passed": 1
+ }
+}

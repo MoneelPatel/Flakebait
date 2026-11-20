@@ -1,0 +1,11 @@
+--- a/core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java
++++ b/core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java
+@@ -382,7 +382,7 @@
+     }
+ 
+     public boolean isEnum() {
+-        return getRawClass().isEnum();
++        return getRawClass().isAssignableFrom(Enum.class);
+     }
+ 
+     public List<TypeParameter<?>> getTypeParameters() {

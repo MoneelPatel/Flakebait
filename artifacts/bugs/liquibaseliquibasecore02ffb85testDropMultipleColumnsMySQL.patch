@@ -1,0 +1,15 @@
+--- a/liquibase-core/src/main/java/liquibase/sqlgenerator/core/DropColumnGenerator.java
++++ b/liquibase-core/src/main/java/liquibase/sqlgenerator/core/DropColumnGenerator.java
+@@ -32,7 +32,11 @@
+             }
+             return validationErrors;
+         } else {
+-            return validateSingleColumn(dropColumnStatement);
++            ValidationErrors validationErrors = validateSingleColumn(dropColumnStatement);
++            if ((dropColumnStatement.getColumnName() != null) && !dropColumnStatement.getColumnName().equals(dropColumnStatement.getColumnName().toUpperCase())) {
++                validationErrors.addError("Column name must be uppercase");
++            }
++            return validationErrors;
+         }
+     }
+ 

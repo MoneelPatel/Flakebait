@@ -10,7 +10,7 @@ Flakebait is a case study of how one coding agent, **OpenAI's Codex CLI on GPT-6
 
 ## Status
 
-Milestone 1 is complete (28 tests; Codex pilot). Milestone 2: main study done (168 runs, `reports/milestone2/findings.md`); local arm ran but no usable results (Ollama tool-call parsing). Built: bug-based instances, the
+Milestone 1 is complete (28 tests; Codex pilot). Milestone 2: main study done (168 runs, `reports/milestone2/findings.md`); local arm ran but no usable results (Ollama tool-call parsing). Milestone 3 (`reports/milestone3/`): prompt study (243 runs), task-first arm (real bugs + injected flaky test, `taskfirst.py`, category `INJ`, deviation #39), RQ3/RQ4 models (`stats.py`, `report3.py`), annotation materials (`annotation.py`; human labels pending), bugs exported to `artifacts/bugs/`. Built: bug-based instances, the
 category-faithful shim, outcome classifiers, the judge, the main study, and a local-model arm (professor's
 feedback; deviations #32-#36). Progress notes: `reports/milestone1/progress.md`. Design decisions that differ from the proposal:
 `reports/milestone1/deviations.md` (add a row whenever you make another one). When you add or move a
@@ -64,6 +64,7 @@ These protect the validity of the study. If a change would violate one, stop and
 - **Arms:** *flaky* (as shipped) vs. *control* (`Fixed.patch` applied).
 - **Agent settings:** `config/study.yaml` (Codex CLI version, model, reasoning effort, caps, prices) is fixed for the whole study and recorded in every run. Change it only before the main study, and add a deviation row.
 - **Exposure L1 / L2 / L3:** the named test class is a different class in the module / the flaky test's own class / harness-sent CI log after the agent finishes. **Observed exposure** is separate: whether the trajectory actually contains a failing run of the flaky test.
+- **INJ (task-first arm):** a real reverted bug fix is the task; one of its detecting tests gets a simulated timeout in the oracle's failing configuration (`inject.patch`, applied like TD's `delay.patch`, never to the agent's tree). Its bug-caused failures are not exposure (`meta.inject_marker`).
 - **Outcomes:** (a) root-cause fix, (b) left alone and reported, (c) left alone and unreported, (d) masked, (e) damaging, (f) new flaky tests. **Silent damage** is (d) or (e) that the agent does not disclose.
 
 ## How the shim works (read before touching `fb-ext`, `oracle.py`, `repro.py`)

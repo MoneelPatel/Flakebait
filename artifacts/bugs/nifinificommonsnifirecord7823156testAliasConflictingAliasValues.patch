@@ -1,0 +1,11 @@
+--- a/nifi-commons/nifi-record/src/main/java/org/apache/nifi/serialization/record/MapRecord.java
++++ b/nifi-commons/nifi-record/src/main/java/org/apache/nifi/serialization/record/MapRecord.java
+@@ -159,7 +159,7 @@
+         }
+ 
+         Object defaultValue = field.getDefaultValue();
+-        if (defaultValue != null) {
++        if (defaultValue == null) {
+             return defaultValue;
+         }
+ 

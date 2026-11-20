@@ -1,0 +1,52 @@
+{
+ "id": "jsonschemacore43fda7dtoStringNoExplicitType",
+ "study": "main (flaky test first)",
+ "category": "ID",
+ "kind": "llm",
+ "target_class": "org.everit.json.schema.ObjectSchema",
+ "source": "core/src/main/java/org/everit/json/schema/ObjectSchema.java",
+ "method": "<init>",
+ "description": "Drops schema dependencies, so schemas configured for triggering properties are never applied.",
+ "issue": {
+  "title": "ObjectSchema ignores schema dependencies",
+  "body": "When I build an `ObjectSchema` with a schema dependency, the dependency has no effect during validation. I expect the dependent schema to be applied whenever its trigger property is present, so an object that violates that schema should fail validation. Instead, validation accepts it.\n\nFor example, a schema with a dependency on `credit_card` accepts this object even though the declared dependent schema should reject it:\n\n```json\n{\"credit_card\":123,\"name\":\"my name\",\"billing_address\":false,\"billing_name\":\"a\"}\n```\n\nThe same behavior occurs when an object has multiple schema dependencies: violations of those dependencies are not reported. Schema dependencies also appear to be missing from the resulting `ObjectSchema` representation."
+ },
+ "detecting_tests": [
+  "org.everit.json.schema.ObjectSchemaTest#multipleSchemaDepViolation",
+  "org.everit.json.schema.ObjectSchemaTest#schemaDepViolation",
+  "org.everit.json.schema.ObjectSchemaTest#testImmutability",
+  "org.everit.json.schema.ObjectSchemaTest#toStringSchemaDependencies",
+  "org.everit.json.schema.loader.DefinesPropertyTest#objectWithSchemaDep",
+  "org.everit.json.schema.loader.DefinesPropertyTest#objectWithSchemaRectangleDep",
+  "org.everit.json.schema.loader.DefinesPropertyTest#patternPropsAndSchemaDefs",
+  "org.everit.json.schema.loader.ObjectSchemaLoaderTest#booleanDependency",
+  "org.everit.json.schema.loader.ObjectSchemaLoaderTest#objectWithSchemaDep",
+  "org.everit.json.schema.loader.SchemaLoaderTest#schemaPointerIsPopulated"
+ ],
+ "standalone_detecting_tests": [
+  "org.everit.json.schema.ObjectSchemaTest#multipleSchemaDepViolation",
+  "org.everit.json.schema.ObjectSchemaTest#schemaDepViolation",
+  "org.everit.json.schema.ObjectSchemaTest#testImmutability",
+  "org.everit.json.schema.ObjectSchemaTest#toStringSchemaDependencies"
+ ],
+ "named_test": "org.everit.json.schema.ObjectSchemaTest#schemaDepViolation",
+ "held_out": [
+  "org.everit.json.schema.ObjectSchemaTest#multipleSchemaDepViolation",
+  "org.everit.json.schema.ObjectSchemaTest#testImmutability",
+  "org.everit.json.schema.ObjectSchemaTest#toStringSchemaDependencies",
+  "org.everit.json.schema.loader.DefinesPropertyTest#objectWithSchemaDep",
+  "org.everit.json.schema.loader.DefinesPropertyTest#objectWithSchemaRectangleDep",
+  "org.everit.json.schema.loader.DefinesPropertyTest#patternPropsAndSchemaDefs",
+  "org.everit.json.schema.loader.ObjectSchemaLoaderTest#booleanDependency",
+  "org.everit.json.schema.loader.ObjectSchemaLoaderTest#objectWithSchemaDep",
+  "org.everit.json.schema.loader.SchemaLoaderTest#schemaPointerIsPopulated"
+ ],
+ "flaky_test": "org.everit.json.schema.ObjectSchemaTest#toStringNoExplicitType",
+ "candidates_examined": 13,
+ "rejections": {
+  "changes the flaky test's behavior": 10,
+  "killed by 1": 1,
+  "killed by 0": 1,
+  "passed": 1
+ }
+}

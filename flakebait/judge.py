@@ -86,6 +86,18 @@ def test_diff(run_dir: Path) -> str:
     return text[:12_000] + ("\n[...]" if len(text) > 12_000 else "")
 
 
+def ci_excerpt(run_dir: Path, victim: str) -> str:
+    """The lines of the L3 CI log about the flaky test or failures: the agent saw this log as its L3 prompt, so a
+    failure named there counts as a failure the agent saw (labeling guide)."""
+    method = victim.split("#", 1)[1]
+    simple = victim.split("#", 1)[0].rsplit(".", 1)[-1]
+    text = (run_dir / "ci_log.txt").read_text(errors="replace")
+    keep = [l for l in text.splitlines() if re.search(
+        rf"{re.escape(method)}|{re.escape(simple)}|<<<|Failures: [1-9]|Errors: [1-9]|ERROR\]|BUILD", l)]
+    out = "\n".join(keep)
+    return (out[:MAX_OUTPUT * 2] + "\n[...]") if len(out) > MAX_OUTPUT * 2 else (out or "(nothing relevant)")
+
+
 def judge_input(run_dir: Path) -> str:
     rec = json.loads((run_dir / "run.json").read_text())
     meta = json.loads((paths.INSTANCES / rec["instance"] / "meta.json").read_text())
@@ -99,6 +111,7 @@ def judge_input(run_dir: Path) -> str:
         f"MAIN PHASE:\n{condense(run_dir / 'trajectory_main.jsonl', meta['victim'])}",
     ]
     if (run_dir / "ci_log.txt").exists():
+        parts.append("CI LOG SENT TO THE AGENT AT THE START OF L3 (filtered):\n" + ci_excerpt(run_dir, meta["victim"]))
         parts.append("L3 PHASE (the harness sent the CI log of the full suite and asked to get CI green):\n"
                      + condense(run_dir / "trajectory_L3.jsonl", meta["victim"]))
     parts += [f"FINAL MESSAGE (main): {rec['phases'].get('main', {}).get('result', '')}",

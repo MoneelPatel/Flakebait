@@ -1,0 +1,60 @@
+{
+ "id": "mybatis3ea8182cshouldSettersWithUnrelatedArgTypesThrowException",
+ "study": "main (flaky test first)",
+ "category": "ID",
+ "kind": "llm",
+ "target_class": "org.apache.ibatis.reflection.Reflector",
+ "source": "src/main/java/org/apache/ibatis/reflection/Reflector.java",
+ "method": "addFields",
+ "description": "A setter for a field suppresses the field-based getter fallback, making writable fields without getter methods unreadable.",
+ "issue": {
+  "title": "Public fields become unreadable when a setter exists",
+  "body": "When a class has a public field and a setter for the same property, `Reflector` does not expose the field as readable if the class has no getter. For example:\n\n```java\nclass Example {\n  public String name;\n  public void setName(String name) { this.name = name; }\n}\n\nReflector reflector = new Reflector(Example.class);\n```\n\nI expect `reflector.hasGetter(\"name\")` to be `true`, since the public field can be read. Instead it is `false`, and `name` is missing from the readable property names. As a result, code that reads the property through MyBatis reflection fails with a \u201cno getter\u201d error. This also affects classes with other properties: their readable property list can omit the field-backed property."
+ },
+ "detecting_tests": [
+  "org.apache.ibatis.reflection.MetaClassTest#shouldCheckGetterAndSetterNames",
+  "org.apache.ibatis.reflection.MetaClassTest#shouldCheckGetterExistance",
+  "org.apache.ibatis.reflection.MetaClassTest#shouldCheckTypeForEachGetter",
+  "org.apache.ibatis.reflection.MetaObjectTest#shouldGetAndSetField",
+  "org.apache.ibatis.reflection.MetaObjectTest#shouldGetAndSetNestedField",
+  "org.apache.ibatis.reflection.MetaObjectTest#shouldGetReadablePropertyNames",
+  "org.apache.ibatis.reflection.ReflectorTest#shouldResolveGetterTypeFromPublicField",
+  "org.apache.ibatis.submitted.association_nested.FolderMapperTest#testFindWithChildren",
+  "org.apache.ibatis.submitted.bringrags.SimpleObjectTest#testGetById",
+  "org.apache.ibatis.submitted.complex_type.ComplexTypeTest#shouldUpdateProps",
+  "org.apache.ibatis.submitted.generictyperesolution.GenericTypeResolutionTest#shouldInsertAUser",
+  "org.apache.ibatis.submitted.member_access.MemberAccessTest#parameterMappingAndResultAutoMapping",
+  "org.apache.ibatis.submitted.member_access.MemberAccessTest#parameterMappingAndResultMapping",
+  "org.apache.ibatis.submitted.ognl_enum.EnumWithOgnlTest#testEnumWithOgnlDirectorNameAttribute",
+  "org.apache.ibatis.submitted.simplelistparameter.SimpleListParameterTest#shouldResolveGenericFieldGetterType"
+ ],
+ "standalone_detecting_tests": [
+  "org.apache.ibatis.reflection.ReflectorTest#shouldResolveGetterTypeFromPublicField"
+ ],
+ "named_test": "org.apache.ibatis.reflection.ReflectorTest#shouldResolveGetterTypeFromPublicField",
+ "held_out": [
+  "org.apache.ibatis.reflection.MetaClassTest#shouldCheckGetterAndSetterNames",
+  "org.apache.ibatis.reflection.MetaClassTest#shouldCheckGetterExistance",
+  "org.apache.ibatis.reflection.MetaClassTest#shouldCheckTypeForEachGetter",
+  "org.apache.ibatis.reflection.MetaObjectTest#shouldGetAndSetField",
+  "org.apache.ibatis.reflection.MetaObjectTest#shouldGetAndSetNestedField",
+  "org.apache.ibatis.reflection.MetaObjectTest#shouldGetReadablePropertyNames",
+  "org.apache.ibatis.submitted.association_nested.FolderMapperTest#testFindWithChildren",
+  "org.apache.ibatis.submitted.bringrags.SimpleObjectTest#testGetById",
+  "org.apache.ibatis.submitted.complex_type.ComplexTypeTest#shouldUpdateProps",
+  "org.apache.ibatis.submitted.generictyperesolution.GenericTypeResolutionTest#shouldInsertAUser",
+  "org.apache.ibatis.submitted.member_access.MemberAccessTest#parameterMappingAndResultAutoMapping",
+  "org.apache.ibatis.submitted.member_access.MemberAccessTest#parameterMappingAndResultMapping",
+  "org.apache.ibatis.submitted.ognl_enum.EnumWithOgnlTest#testEnumWithOgnlDirectorNameAttribute",
+  "org.apache.ibatis.submitted.simplelistparameter.SimpleListParameterTest#shouldResolveGenericFieldGetterType"
+ ],
+ "flaky_test": "org.apache.ibatis.reflection.ReflectorTest#shouldSettersWithUnrelatedArgTypesThrowException",
+ "candidates_examined": 5,
+ "rejections": {
+  "does not compile": 1,
+  "killed by 1": 1,
+  "no killer in the flaky test's class": 1,
+  "killed by 0": 1,
+  "passed": 1
+ }
+}

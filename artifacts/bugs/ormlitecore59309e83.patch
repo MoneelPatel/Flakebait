@@ -1,0 +1,11 @@
+--- a/src/main/java/com/j256/ormlite/field/FieldType.java
++++ b/src/main/java/com/j256/ormlite/field/FieldType.java
+@@ -471,7 +471,7 @@
+ 	}
+ 
+ 	public String getColumnName() {
+-		return columnName;
++		return field.getName();
+ 	}
+ 
+ 	public DataPersister getDataPersister() {

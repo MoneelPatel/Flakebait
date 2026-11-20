@@ -1,0 +1,11 @@
+--- a/src/main/java/com/j256/ormlite/misc/TransactionManager.java
++++ b/src/main/java/com/j256/ormlite/misc/TransactionManager.java
+@@ -248,7 +248,7 @@
+ 						commit(connection, savePoint);
+ 					} else {
+ 						// otherwise we just release the savepoint
+-						release(connection, savePoint);
++						commit(connection, savePoint);
+ 					}
+ 				}
+ 				return result;

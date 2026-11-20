@@ -1,0 +1,11 @@
+--- a/core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java
++++ b/core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java
+@@ -155,7 +155,7 @@
+             parameter.getAnnotatedType(),
+             declarerName,
+             Types.forJavaLangReflectType(
+-                generics.resolveParameterType(parameterIndex)),
++                generics.resolveParameterType(0)),
+             generics,
+             parameterIndex);
+     }

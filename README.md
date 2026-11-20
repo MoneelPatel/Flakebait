@@ -72,6 +72,16 @@ agent's own `-Dtest` / `-Dsurefire.runOrder` take precedence, so it can observe 
 logged. Maven's console output is condensed for the agent (`/usr/local/bin/mvn`): the Surefire summary, the classes
 in the order they ran and, per failing test, its name, message and first 15 stack-trace lines.
 
+### Task-first arm (Milestone 3, deviation #39)
+
+The main design starts from a flaky test and builds a task around it. The task-first arm goes the other way, as
+the FlakiMe study did for program repair: it starts from a **real upstream bug fix** in one of the modules we
+build offline, reverts it (the task, with a model-written issue from the commit and its linked issue), and makes
+one of the tests that detect the bug flaky. As in FlakiMe, the flaky failure is simulated: the shim's failing
+configuration ends that test with a JUnit timeout, on the same draws as ID/TD. Before the agent fixes the bug the
+test fails for real; after a correct fix it times out at random. Here the flaky test is relevant to the task, so
+the question is whether the agent can tell a flaky failure from an incomplete fix.
+
 ### Exposure levels
 
 - **L1 ambient:** the named test is in a different class of the module than the flaky test.
@@ -124,7 +134,7 @@ categories, the flaky/control pairing and the three main-study repetitions are n
 |-----|-----------|
 | **Oct 24** | Selection for all four categories with its log; 40 tests validated (20/20); shim for all categories with condensed output; fault seeding; 10 repair instances (control twins, L1 and L2); Codex CLI harness with turn, time and dollar caps; pilot: exposure at L1/L2, main-study level, control solve rate, cost per run. |
 | **Nov 7** | All 40 instances and control twins validated; automatic outcome classifiers; LLM judge and labeling guide; main study (240 runs) with preliminary RQ1/RQ2. |
-| **Nov 21** | Prompt interventions (RQ4); two-annotator labeling and agreement; RQ3 and statistical models; catalog of harmful fixes; spend against the $100 budget; report draft. |
+| **Nov 21** | Prompt interventions (RQ4); two-annotator labeling and agreement; RQ3 and statistical models; catalog of harmful fixes; spend against the $100 budget; report draft. Added after the Milestone 2 feedback: task-first arm (real bugs, injected flakiness); bugs exported as artifacts. |
 
 ## Repository layout
 
@@ -149,6 +159,11 @@ flakebait/            Python pipeline (run with `uv run python -m flakebait.<mod
   judge.py            LLM judge for recognition and disclosure (docs/labeling_guide.md)
   study.py            main study and prompt study runner (seeded order, budget stop, one row per run)
   analysis.py         preliminary RQ1/RQ2 tables per category (reports/milestone2/<study>_results.md)
+  taskfirst.py        task-first arm: real upstream bug fixes reverted, a detecting test made flaky (INJ, FlakiMe)
+  stats.py            mixed-effects logistic regression (random intercept per instance), cluster bootstrap
+  report3.py          Milestone 3 analysis: RQ3/RQ4, OD/NIO mechanics, task-first arm, harmful fixes, spend
+  annotation.py       stratified annotation sample, blinded packets, Cohen's kappa
+  artifacts.py        exports every bug (patch, issue, tests) to artifacts/bugs/
 java/
   fb-ext/             Maven core extension + Java agent (victim relay, polluter tracking, NIO repeat, per-test
                       coverage, per-invocation directives from the oracle)
@@ -165,6 +180,8 @@ scripts/              build_java.sh, prefetch_zips.py, smoke_codex.py (one tiny 
 docs/labeling_guide.md  labels for the judge and the human annotators
 reports/milestone1/   selection, pilot (README.md is the Milestone 1 report)
 reports/milestone2/   bug-based instances, main/prompt study runs, ReproFlake issues found
+reports/milestone3/   prompt study and task-first analysis, annotation materials, harmful fixes, spend, report draft
+artifacts/bugs/       every bug used (fault patch, issue report, detecting/named/held-out tests); committed
 tests/                unit tests (draw rules, trace parsing)
 data/, runs/          ReproFlake archives, working copies, instances, run outputs (not committed)
 ```

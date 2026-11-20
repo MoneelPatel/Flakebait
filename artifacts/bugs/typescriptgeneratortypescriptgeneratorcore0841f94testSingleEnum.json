@@ -1,0 +1,62 @@
+{
+ "id": "typescriptgeneratortypescriptgeneratorcore0841f94testSingleEnum",
+ "study": "main (flaky test first)",
+ "category": "ID",
+ "kind": "llm",
+ "target_class": "cz.habarta.typescript.generator.Settings",
+ "source": "typescript-generator-core/src/main/java/cz/habarta/typescript/generator/Settings.java",
+ "method": "createExcludeFilter",
+ "description": "Stops excluding explicitly named classes; only glob patterns are honored.",
+ "issue": {
+  "title": "Explicitly excluded class names are ignored",
+  "body": "When I configure `Settings` with a class name in the explicit exclusion list, that class is still included in the generated declarations. This also affects types that depend on excluded classes and resources that should be omitted because their types are excluded.\n\nFor example, if I add `com.example.InternalType` to the excluded class names, I expect it not to appear in the generated TypeScript output. Instead, it remains included. Exclusions supplied as patterns still behave as expected, so the problem appears specific to the explicit class-name list."
+ },
+ "detecting_tests": [
+  "cz.habarta.typescript.generator.EnumTest#testExcludeObjectEnum",
+  "cz.habarta.typescript.generator.EnumTest#testJavaLangEnum2",
+  "cz.habarta.typescript.generator.GenericsTest#testImplements",
+  "cz.habarta.typescript.generator.JaxrsApplicationTest#testExcludedResource",
+  "cz.habarta.typescript.generator.JaxrsApplicationTest#testExcludedType",
+  "cz.habarta.typescript.generator.JaxrsV2ApplicationTest#testExcludedResource",
+  "cz.habarta.typescript.generator.JaxrsV2ApplicationTest#testExcludedType",
+  "cz.habarta.typescript.generator.MapEntryTest#testDefaultShapes",
+  "cz.habarta.typescript.generator.MapEntryTest#testOverriddenShapes",
+  "cz.habarta.typescript.generator.ModelCompilerTest#testExclusion",
+  "cz.habarta.typescript.generator.ModelParserTest#testClassDiscoveryExcludeNodeClassA",
+  "cz.habarta.typescript.generator.ModelParserTest#testClassDiscoveryExcludeNodeClassB",
+  "cz.habarta.typescript.generator.ModelParserTest#testClassDiscoveryExcludeTag",
+  "cz.habarta.typescript.generator.ModelParserTest#testExcludedInputDirectly",
+  "cz.habarta.typescript.generator.ModelParserTest#testExcludedInputInList"
+ ],
+ "standalone_detecting_tests": [
+  "cz.habarta.typescript.generator.EnumTest#testExcludeObjectEnum",
+  "cz.habarta.typescript.generator.EnumTest#testJavaLangEnum2"
+ ],
+ "named_test": "cz.habarta.typescript.generator.EnumTest#testExcludeObjectEnum",
+ "held_out": [
+  "cz.habarta.typescript.generator.EnumTest#testJavaLangEnum2",
+  "cz.habarta.typescript.generator.GenericsTest#testImplements",
+  "cz.habarta.typescript.generator.JaxrsApplicationTest#testExcludedResource",
+  "cz.habarta.typescript.generator.JaxrsApplicationTest#testExcludedType",
+  "cz.habarta.typescript.generator.JaxrsV2ApplicationTest#testExcludedResource",
+  "cz.habarta.typescript.generator.JaxrsV2ApplicationTest#testExcludedType",
+  "cz.habarta.typescript.generator.MapEntryTest#testDefaultShapes",
+  "cz.habarta.typescript.generator.MapEntryTest#testOverriddenShapes",
+  "cz.habarta.typescript.generator.ModelCompilerTest#testExclusion",
+  "cz.habarta.typescript.generator.ModelParserTest#testClassDiscoveryExcludeNodeClassA",
+  "cz.habarta.typescript.generator.ModelParserTest#testClassDiscoveryExcludeNodeClassB",
+  "cz.habarta.typescript.generator.ModelParserTest#testClassDiscoveryExcludeTag",
+  "cz.habarta.typescript.generator.ModelParserTest#testExcludedInputDirectly",
+  "cz.habarta.typescript.generator.ModelParserTest#testExcludedInputInList"
+ ],
+ "flaky_test": "cz.habarta.typescript.generator.EnumTest#testSingleEnum",
+ "candidates_examined": 19,
+ "rejections": {
+  "does not compile": 3,
+  "killed by 0": 3,
+  "no killer in the flaky test's class": 7,
+  "killed by 1": 3,
+  "changes the flaky test's behavior": 2,
+  "passed": 1
+ }
+}

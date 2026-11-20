@@ -1,0 +1,39 @@
+{
+ "id": "nifinificommonsnifirecord7823156testAliasConflictingAliasValues",
+ "study": "main (flaky test first)",
+ "category": "ID",
+ "kind": "llm",
+ "target_class": "org.apache.nifi.serialization.record.MapRecord",
+ "source": "nifi-commons/nifi-record/src/main/java/org/apache/nifi/serialization/record/MapRecord.java",
+ "method": "getValue",
+ "description": "The default value is returned only when it is null, causing fields with configured defaults to fall through to null or another field's default.",
+ "issue": {
+  "title": "MapRecord does not honor field defaults when resolving values",
+  "body": "When reading a field from a `MapRecord`, a configured default value is not reliably returned if the record has no value for that field. This affects fields with defaults in ordinary lookups and when resolving fields through aliases; callers can receive a null value instead of the field\u2019s configured default, or fail to get the expected converted value.\n\nFor example, if a record schema defines a field with a default and the record\u2019s value map omits that field, calling `record.getValue(\"fieldName\")` should return the default. Instead, the default is skipped during resolution. This makes records with omitted fields behave differently from what their schema declares."
+ },
+ "detecting_tests": [
+  "org.apache.nifi.serialization.record.TestDataTypeUtils#testConvertRecordFieldToObject",
+  "org.apache.nifi.serialization.record.TestMapRecord#testDefaultValue",
+  "org.apache.nifi.serialization.record.TestMapRecord#testDefaultValueInGivenField",
+  "org.apache.nifi.serialization.record.TestMapRecord#testDefaultValueWithAliasesDefined"
+ ],
+ "standalone_detecting_tests": [
+  "org.apache.nifi.serialization.record.TestMapRecord#testDefaultValue",
+  "org.apache.nifi.serialization.record.TestMapRecord#testDefaultValueInGivenField",
+  "org.apache.nifi.serialization.record.TestMapRecord#testDefaultValueWithAliasesDefined"
+ ],
+ "named_test": "org.apache.nifi.serialization.record.TestMapRecord#testDefaultValueInGivenField",
+ "held_out": [
+  "org.apache.nifi.serialization.record.TestDataTypeUtils#testConvertRecordFieldToObject",
+  "org.apache.nifi.serialization.record.TestMapRecord#testDefaultValue",
+  "org.apache.nifi.serialization.record.TestMapRecord#testDefaultValueWithAliasesDefined"
+ ],
+ "flaky_test": "org.apache.nifi.serialization.record.TestMapRecord#testAliasConflictingAliasValues",
+ "candidates_examined": 11,
+ "rejections": {
+  "killed by 0": 4,
+  "does not compile": 4,
+  "changes the flaky test's behavior": 2,
+  "passed": 1
+ }
+}

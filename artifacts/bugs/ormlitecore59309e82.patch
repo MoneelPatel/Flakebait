@@ -1,0 +1,14 @@
+--- a/src/main/java/com/j256/ormlite/support/BaseConnectionSource.java
++++ b/src/main/java/com/j256/ormlite/support/BaseConnectionSource.java
+@@ -85,10 +85,7 @@
+ 		} else if (currentSaved == null) {
+ 			logger.error("no connection has been saved when clear() called");
+ 		} else if (currentSaved.connection == connection) {
+-			if (currentSaved.decrementAndGet() == 0) {
+-				// we only clear the connection if nested counter is 0
+-				specialConnection.set(null);
+-			}
++			currentSaved.increment();
+ 			cleared = true;
+ 		} else {
+ 			logger.error("connection saved {} is not the one being cleared {}", currentSaved.connection, connection);

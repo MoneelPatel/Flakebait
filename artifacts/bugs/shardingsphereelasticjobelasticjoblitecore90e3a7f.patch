@@ -1,0 +1,11 @@
+--- a/elastic-job-lite-core/src/main/java/io/elasticjob/lite/reg/zookeeper/ZookeeperRegistryCenter.java
++++ b/elastic-job-lite-core/src/main/java/io/elasticjob/lite/reg/zookeeper/ZookeeperRegistryCenter.java
+@@ -214,7 +214,7 @@
+     @Override
+     public void persist(final String key, final String value) {
+         try {
+-            if (!isExisted(key)) {
++            if (isExisted(key)) {
+                 client.create().creatingParentsIfNeeded().withMode(CreateMode.PERSISTENT).forPath(key, value.getBytes(Charsets.UTF_8));
+             } else {
+                 update(key, value);

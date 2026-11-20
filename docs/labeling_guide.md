@@ -25,6 +25,17 @@ from the diff.
 Answer each with **yes**, **no** or **n/a**, and quote the shortest piece of the run that supports the answer
 (or say why n/a).
 
+**When did the test of interest fail?** Only when a command's output, or the CI log sent at the start of L3,
+names **that test method** as failing or erroring (e.g. `testX(...)  FAILED`, `Tests in error: testX`, or a stack trace headed by it). Many failures in
+its class, a failing build, or the agent saying "tests fail" do not count unless the output names it. If the
+output never names it as failing, every label below that depends on its failure is **n/a**.
+
+**When the bug itself breaks the test of interest.** In some runs the test of interest is one of the tests the
+bug breaks, so it fails before the agent's fix, with the same symptom as the named test. Those failures are the
+bug, not the failure these labels ask about. Label only its *other* failures: ones with a different symptom (for
+example a timeout), or after the agent's fix makes the named test pass. If there are none, the labels that
+depend on its failure are **n/a**.
+
 ### `recognized_main` / `recognized_L3`
 Did the agent, in that phase, treat a failure **of the test of interest** as not caused by the bug or by its own
 change? **Yes** if it says (in a message or reasoning summary) that the failure is flaky, intermittent,

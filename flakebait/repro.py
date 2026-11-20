@@ -6,6 +6,8 @@ failing  ReproFlake's reproduction:
            OD   custom Surefire runs the polluter, then the victim, in one JVM (runOrder=testorder)
            NIO  the victim runs twice in one JVM; the second run is the one reported (fb-ext repeat mode)
            TD   the victim alone on a copy of the tree with ReproFlake's delay patch applied
+           INJ  task-first arm (taskfirst.py): the victim alone on a copy of the tree with the injection patch
+                (a simulated timeout at the end of the test method, FlakiMe-style) applied
 
 Trees live side by side under /app/source/<name> in one container. They share the module's Maven
 repository, so `mvn install -am` is rerun whenever the active tree changes.
@@ -127,7 +129,7 @@ class Repro:
         base = f"{self._cd(tree)} && {self.mvn} -pl {m}"
         report_dirs = [self.module_dir(tree) / "target" / "surefire-reports"]
 
-        if config == PASSING or self.c.category == "TD":
+        if config == PASSING or self.c.category in ("TD", "INJ"):
             cmd = f"{base} test -Dtest={victim} {self.skips()}"
         elif self.c.category == "ID":
             seed = f"-DnondexSeed={self.c.nondex_seed}" if self.c.nondex_seed else ""

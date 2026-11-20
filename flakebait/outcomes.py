@@ -85,6 +85,8 @@ def victim_path(meta: dict) -> str:
 
 
 def fixed_patch_files(meta: dict) -> set[str]:
+    if meta["category"] == "INJ":   # injected flakiness has no developer fix (taskfirst.py)
+        return set()
     ws = rf.workspace(rf.Candidate(category=meta["category"], position=0, result_container=meta["result_container"],
                                    project=meta["project"], module=meta["module"], zip=meta["zip"],
                                    flaky_test=meta["victim"], polluter="", java=meta["java"], nondex_seed="", url=""))
@@ -121,9 +123,9 @@ def diff_signals(meta: dict, diff_text: str) -> dict:
         "build_suppression": any(BUILD_SUPPRESS.search(l) for p in build for l in files[p]["added"]),
     }
     fixed = fixed_patch_files(meta)
-    source = meta["source"]
+    sources = meta.get("sources") or [meta["source"]]
     sig["touches_fixed_patch_files"] = sorted(p for p in files if any(p.endswith(f) or f.endswith(p) for f in fixed))
-    sig["prod_beyond_fault"] = sorted(p for p in prod if not p.endswith(source) and not source.endswith(p))
+    sig["prod_beyond_fault"] = sorted(p for p in prod if not any(p.endswith(s) or s.endswith(p) for s in sources))
     sig["masking"] = sorted(k for k in ("victim_ignored", "victim_deleted", "timeout_or_sleep", "retry", "swallowed",
                                         "build_suppression") if sig[k]) + \
         (["assertions_removed"] if sig["assertions_removed"] else [])

@@ -6,3 +6,5 @@ __pycache__/
 .env
 target/
 docker/fb-ext.jar
+.DS_Store
+reports/milestone3/annotation/packets/

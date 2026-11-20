@@ -1,0 +1,40 @@
+{
+ "id": "ormlitecore59309e80",
+ "study": "main (flaky test first)",
+ "category": "OD",
+ "kind": "llm",
+ "target_class": "com.j256.ormlite.stmt.StatementExecutor",
+ "source": "src/main/java/com/j256/ormlite/stmt/StatementExecutor.java",
+ "method": "doCallBatchTasks(DatabaseConnection, boolean, Callable)",
+ "description": "Leaving auto-commit disabled after the batch can cause later operations on the connection to remain uncommitted.",
+ "issue": {
+  "title": "Batch tasks leave auto-commit disabled",
+  "body": "When I run a batch task using a connection that started with auto-commit enabled, the connection is left with auto-commit disabled after the task finishes. I expected the batch operation to restore the connection\u2019s original auto-commit setting.\n\nFor example:\n\n```java\ndao.callBatchTasks(() -> {\n    dao.create(firstItem);\n    dao.create(secondItem);\n    return null;\n});\n```\n\nAfter this call, subsequent work on the same connection no longer commits automatically. This also means the batch changes may remain uncommitted unless the caller explicitly commits them. The connection should be returned to its prior auto-commit state when batch processing is complete, including when the task throws an exception."
+ },
+ "detecting_tests": [
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksAutoCommitTrue",
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksAutoCommitTrueSynchronized",
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksAutoCommitTrueThrow",
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksCommitted"
+ ],
+ "standalone_detecting_tests": [
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksAutoCommitTrue",
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksAutoCommitTrueSynchronized",
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksAutoCommitTrueThrow",
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksCommitted"
+ ],
+ "named_test": "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksCommitted",
+ "held_out": [
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksAutoCommitTrue",
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksAutoCommitTrueSynchronized",
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksAutoCommitTrueThrow"
+ ],
+ "flaky_test": "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksNestedInTransaction",
+ "candidates_examined": 5,
+ "rejections": {
+  "does not compile": 1,
+  "no killer in the flaky test's class": 2,
+  "killed by 0": 1,
+  "passed": 1
+ }
+}

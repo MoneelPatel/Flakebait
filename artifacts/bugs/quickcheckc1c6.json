@@ -1,0 +1,53 @@
+{
+ "id": "quickcheckc1c6",
+ "study": "main (flaky test first)",
+ "category": "NIO",
+ "kind": "llm",
+ "target_class": "com.pholser.junit.quickcheck.internal.ParameterTypeContext",
+ "source": "core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java",
+ "method": "parameterIndex",
+ "description": "Parameters are assigned indices in reverse order, so contexts for multi-parameter executables resolve the wrong parameter types.",
+ "issue": {
+  "title": "Generators are associated with the wrong parameters in multi-parameter properties",
+  "body": "When quickcheck runs a property or constructor with multiple parameters, generator lookup appears to use the wrong parameter\u2019s type or annotations. As a result, generated values may not match the declared parameter they are passed to, or quickcheck may fail to find an appropriate generator.\n\nFor example, a property with parameters of different types should generate each argument according to its own declaration:\n\n```java\n@Property\npublic void accepts(boolean enabled, SomeEnum choice) {\n    // ...\n}\n```\n\nInstead, generator resolution can treat the parameters as though their metadata belonged to different positions. This also affects methods with array parameters and parameters that have custom generator-related annotations. Single-parameter properties work as expected; the problem shows up when there are multiple parameters."
+ },
+ "detecting_tests": [
+  "com.pholser.junit.quickcheck.ComposedObjectsTest#askingForGeneratorsByConstructor",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfArrayTypeAndTypeWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfParameterizedAndNotTypesWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfSameArrayType",
+  "com.pholser.junit.quickcheck.PropertyParameterGenerationByConstructorTest#autoGeneration",
+  "com.pholser.junit.quickcheck.ReproIssue175Test#givesAllArgsAChanceToShrink",
+  "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.SamplingOnlyFromAGivenSetTest#manyParameters"
+ ],
+ "standalone_detecting_tests": [
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum"
+ ],
+ "named_test": "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParameters",
+ "held_out": [
+  "com.pholser.junit.quickcheck.ComposedObjectsTest#askingForGeneratorsByConstructor",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.ExhaustingAGivenSetTest#manyParametersWithBooleanAndEnum",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfArrayTypeAndTypeWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfParameterizedAndNotTypesWithOneConstant",
+  "com.pholser.junit.quickcheck.PropertyParameterConfigurationIsolationTest#acrossParametersOfSameArrayType",
+  "com.pholser.junit.quickcheck.PropertyParameterGenerationByConstructorTest#autoGeneration",
+  "com.pholser.junit.quickcheck.ReproIssue175Test#givesAllArgsAChanceToShrink",
+  "com.pholser.junit.quickcheck.SamplingButAlsoIncludingAGivenSetTest#manyParameters",
+  "com.pholser.junit.quickcheck.SamplingOnlyFromAGivenSetTest#manyParameters"
+ ],
+ "flaky_test": "com.pholser.junit.quickcheck.ExhaustingAGivenSetButIncludingAnotherTest#primitiveDoubles",
+ "candidates_examined": 3,
+ "rejections": {
+  "does not compile": 1,
+  "killed by 0": 1,
+  "passed": 1
+ }
+}

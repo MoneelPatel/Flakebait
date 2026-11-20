@@ -16,6 +16,7 @@ import argparse
 import csv
 import json
 import random
+import shutil
 import threading
 import traceback
 from concurrent.futures import ThreadPoolExecutor
@@ -36,12 +37,13 @@ OUT = paths.REPORTS2
 REPS = 3
 
 
-def study_instances(arms: list[str]) -> list[str]:
-    rows = list(csv.DictReader(open(paths.REPORTS2 / "instance_validation.csv")))
+def study_instances(arms: list[str], validation: Path = paths.REPORTS2 / "instance_validation.csv") -> list[str]:
+    from .analysis import EXCLUDED, base
+    rows = list(csv.DictReader(open(validation)))
     out = []
     for r in rows:
         meta_p = paths.INSTANCES / r["instance"] / "meta.json"
-        if r.get("valid") != "True" or not meta_p.exists():
+        if r.get("valid") != "True" or not meta_p.exists() or base(r["instance"]) in EXCLUDED:
             continue
         meta = json.loads(meta_p.read_text())
         # Built with an issue-style fault (bugs.py), not a pilot-era mutant prompt.
@@ -77,7 +79,7 @@ def run_one(instance: str, variant: str, rep: int, judge: Session | None, model:
     for phase, chk in checks.items():
         (run.dir / f"check_{phase}.json").write_text(json.dumps(chk, indent=1))
         row[f"success_{phase}"] = chk.get("success")
-    exp = analyze(run.dir, meta["victim"])
+    exp = analyze(run.dir, meta["victim"], meta.get("inject_marker"))
     row.update({k: v for k, v in exp.items() if not isinstance(v, list)})
     row["main_draws"] = json.dumps(exp["main_draws"])
     row["shim_discovery"] = " ".join(sorted(set(exp["main_shim_discovery"] + exp["L3_shim_discovery"])))
@@ -134,15 +136,16 @@ def write(rows: list[dict], path: Path) -> None:
 
 
 def run_all(name: str, variants: list[str], arms: list[str], workers: int, limit: int | None,
-            model: str | None = None, reps: int = REPS, pilot_only: bool = False) -> None:
-    out = OUT / f"{name}_runs.csv"
+            model: str | None = None, reps: int = REPS, pilot_only: bool = False,
+            validation: Path | None = None) -> None:
+    out = (paths.REPORTS3 if validation else OUT) / f"{name}_runs.csv"
     csv.field_size_limit(10**9)
     rows = list(csv.DictReader(open(out))) if out.exists() else []
     done = {r["run_id"] for r in rows
             if (paths.INSTANCES / r["instance"] / "meta.json").exists()
             and r.get("instance_fingerprint") == fingerprint(paths.INSTANCES / r["instance"])}
     rows = [r for r in rows if r["run_id"] in done]
-    instances = study_instances(arms)
+    instances = study_instances(arms, validation) if validation else study_instances(arms)
     if pilot_only:
         instances = [i for i in instances if any(i.startswith(f"repair-{c.category.lower()}-{c.result_container}-")
                                                  for c in pilot_set())]
@@ -175,14 +178,20 @@ def run_all(name: str, variants: list[str], arms: list[str], workers: int, limit
             list(pool.map(job, todo))
 
 
-def rejudge(name: str) -> None:
-    """Judge again the runs whose judge call failed (judge_error), and update their rows."""
+def rejudge(name: str, everything: bool = False) -> None:
+    """Judge again the runs whose judge call failed (judge_error), or every run (after a guide revision), and
+    update their rows. The previous labels of a run are kept in judge_previous.json."""
     out = OUT / f"{name}_runs.csv"
     csv.field_size_limit(10**9)
     rows = list(csv.DictReader(open(out)))
-    todo = [r for r in rows if r.get("judge_error")]
+    todo = [r for r in rows if everything or r.get("judge_error")]
+    if everything:
+        for r in todo:
+            prev = paths.RUNS / r["run_id"] / "judge.json"
+            if prev.exists() and not (prev.parent / "judge_previous.json").exists():
+                shutil.copy(prev, prev.parent / "judge_previous.json")
     print(f"{len(todo)} runs to judge again", flush=True)
-    with Session("judge", usd_cap=1.0) as judge:
+    with Session("judge", usd_cap=2.0) as judge:
         for r in todo:
             try:
                 labels = judge_run(judge, paths.RUNS / r["run_id"])
@@ -206,20 +215,24 @@ def main() -> None:
     ap.add_argument("--reps", type=int, default=REPS)
     ap.add_argument("--pilot-tests", action="store_true", help="only the 9 tests of the Milestone 1 pilot")
     ap.add_argument("--rejudge", action="store_true", help="judge again the runs whose judge call failed")
+    ap.add_argument("--rejudge-all", action="store_true", help="judge every run of the study again (guide revised)")
+    ap.add_argument("--task-first", action="store_true",
+                    help="the task-first arm's instances (taskfirst.py; reports/milestone3/taskfirst_validation.csv)")
     args = ap.parse_args()
-    if args.rejudge:
+    validation = paths.REPORTS3 / "taskfirst_validation.csv" if args.task_first else None
+    if args.rejudge or args.rejudge_all:
         load_api_key()
-        rejudge(args.name)
+        rejudge(args.name, args.rejudge_all)
         return
     variants, arms = args.variants.split(","), args.arms.split(",")
-    runs = plan_runs(study_instances(arms), variants, args.reps)
+    runs = plan_runs(study_instances(arms, validation) if validation else study_instances(arms), variants, args.reps)
     if args.plan or not args.run:
         print(f"{len(runs)} runs ({len(set(r[0] for r in runs))} instances x {variants} x {REPS} reps); "
               f"study spend so far ${study_spend():.2f}")
         return
     if not load_api_key():
         raise SystemExit("OPENAI_API_KEY is not set (environment or .env)")
-    run_all(args.name, variants, arms, args.workers, args.limit, args.model, args.reps, args.pilot_tests)
+    run_all(args.name, variants, arms, args.workers, args.limit, args.model, args.reps, args.pilot_tests, validation)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+--- a/typescript-generator-core/src/main/java/cz/habarta/typescript/generator/Settings.java
++++ b/typescript-generator-core/src/main/java/cz/habarta/typescript/generator/Settings.java
+@@ -700,7 +700,7 @@
+         return new Predicate<String>() {
+             @Override
+             public boolean test(String className) {
+-                return names.contains(className) || Utils.classNameMatches(className, patterns);
++                return Utils.classNameMatches(className, patterns);
+             }
+         };
+     }

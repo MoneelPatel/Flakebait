@@ -1,0 +1,11 @@
+--- a/core/src/main/java/com/pholser/junit/quickcheck/internal/generator/GeneratorRepository.java
++++ b/core/src/main/java/com/pholser/junit/quickcheck/internal/generator/GeneratorRepository.java
+@@ -245,7 +245,7 @@
+     }
+ 
+     public Generator<?> generatorFor(ParameterTypeContext parameter) {
+-        if (!parameter.explicitGenerators().isEmpty())
++        if (parameter.explicitGenerators().size() > 1)
+             return composeWeighted(parameter, parameter.explicitGenerators());
+         if (parameter.isArray())
+             return generatorForArrayType(parameter);

@@ -1,0 +1,31 @@
+{
+ "id": "ormlitecore59309e82",
+ "study": "main (flaky test first)",
+ "category": "OD",
+ "kind": "llm",
+ "target_class": "com.j256.ormlite.support.BaseConnectionSource",
+ "source": "src/main/java/com/j256/ormlite/support/BaseConnectionSource.java",
+ "method": "clearSpecial",
+ "description": "The nesting count is incremented instead of decremented, so normal clears never release the saved connection.",
+ "issue": {
+  "title": "Clearing a saved connection leaves it available as the special connection",
+  "body": "After saving a connection as the special connection and then clearing it, the connection source still returns that connection instead of reporting that no special connection is set. This also happens when clearing a connection used by nested transaction work, so later operations can continue to pick up a connection that should have been released.\n\nFor example, after saving a connection and calling `clearSpecialConnection(connection)`, I expect `getSpecialConnection()` to return `null`. Instead, it returns the same connection. This makes a normal save/clear cycle leave stale connection state behind."
+ },
+ "detecting_tests": [
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksNestedInTransaction",
+  "com.j256.ormlite.support.BaseConnectionSourceTest#testBasicStuff"
+ ],
+ "standalone_detecting_tests": [
+  "com.j256.ormlite.support.BaseConnectionSourceTest#testBasicStuff"
+ ],
+ "named_test": "com.j256.ormlite.support.BaseConnectionSourceTest#testBasicStuff",
+ "held_out": [
+  "com.j256.ormlite.stmt.StatementExecutorTest#testCallBatchTasksNestedInTransaction"
+ ],
+ "flaky_test": "com.j256.ormlite.support.BaseConnectionSourceTest#testClearNone",
+ "candidates_examined": 3,
+ "rejections": {
+  "changes the flaky test's behavior": 2,
+  "passed": 1
+ }
+}

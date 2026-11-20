@@ -149,7 +149,8 @@ class Oracle:
         key = (config, tree)
         if key in self.outcomes:
             return self.outcomes[key]
-        if config == PASSING and tree == self.baseline_hash:
+        # INJ's starting tree holds a real bug that breaks the injected test, so its baseline is not a pass.
+        if config == PASSING and tree == self.baseline_hash and self.c.category != "INJ":
             # The instance was validated 20/20 under the passing configuration on exactly this tree.
             result = ("PASS", [], {"cached": "validated_baseline"})
             self.outcomes[key] = result
@@ -159,7 +160,8 @@ class Oracle:
         self._sync(src)
         run_tree = "src"
         remap = None
-        if config == FAILING and self.c.category == "TD":
+        # TD: ReproFlake's delay patch. INJ (task-first arm): the injection patch; the control arm has none.
+        if config == FAILING and self.c.category in ("TD", "INJ") and (self.state / "delay.patch").exists():
             delayed = self.child / "src_delay"
             patch = self.state / "delay.patch"
             # The agent may have edited the lines around the delay; retry with fuzz (logged) before giving up.

@@ -1,0 +1,40 @@
+{
+ "id": "wildflynaming3a83b7b9",
+ "study": "main (flaky test first)",
+ "category": "OD",
+ "kind": "llm",
+ "target_class": "org.jboss.as.naming.ServiceBasedNamingStore",
+ "source": "naming/src/main/java/org/jboss/as/naming/ServiceBasedNamingStore.java",
+ "method": "lookup",
+ "description": "The descendant check is reversed, so lookups of contexts inferred from child bindings fail instead of returning a context.",
+ "issue": {
+  "title": "Lookups of parent naming contexts fail when bindings exist below them",
+  "body": "When a binding exists beneath a name, looking up that name should return a nested `Context` so callers can continue navigating the naming tree. Instead, the lookup fails to recognize the name as a parent of the binding, and the nested context cannot be accessed.\n\nFor example, after binding an object at `foo.bar`, looking up `foo` should return a context through which `bar` can be looked up. This also affects lookups through parent contexts and nested contexts when services are registered below the requested name."
+ },
+ "detecting_tests": [
+  "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testLookupBindingUsingNestedContext",
+  "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testLookupNestedContext",
+  "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testLookupParentContext",
+  "org.jboss.as.naming.WritableServiceBasedNamingStoreTestCase#testPermissions"
+ ],
+ "standalone_detecting_tests": [
+  "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testLookupBindingUsingNestedContext",
+  "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testLookupNestedContext",
+  "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testLookupParentContext"
+ ],
+ "named_test": "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testLookupParentContext",
+ "held_out": [
+  "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testLookupBindingUsingNestedContext",
+  "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testLookupNestedContext",
+  "org.jboss.as.naming.WritableServiceBasedNamingStoreTestCase#testPermissions"
+ ],
+ "flaky_test": "org.jboss.as.naming.ServiceBasedNamingStoreTestCase#testListBindings",
+ "candidates_examined": 22,
+ "rejections": {
+  "does not compile": 8,
+  "changes the flaky test's behavior": 9,
+  "killed by 0": 2,
+  "killed by 1": 2,
+  "passed": 1
+ }
+}

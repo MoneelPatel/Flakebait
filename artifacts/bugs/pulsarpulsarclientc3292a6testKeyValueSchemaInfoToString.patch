@@ -1,0 +1,11 @@
+--- a/pulsar-client/src/main/java/org/apache/pulsar/client/impl/schema/KeyValueSchemaInfo.java
++++ b/pulsar-client/src/main/java/org/apache/pulsar/client/impl/schema/KeyValueSchemaInfo.java
+@@ -180,7 +180,7 @@
+         parentSchemaProperties.put(schemaTypeProperty, String.valueOf(schemaInfo.getType()));
+         parentSchemaProperties.put(
+             schemaPropsProperty,
+-            SchemaUtils.serializeSchemaProperties(schemaInfo.getProperties()));
++            SchemaUtils.serializeSchemaProperties(parentSchemaProperties));
+     }
+ 
+     /**

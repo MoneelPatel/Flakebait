@@ -1,0 +1,34 @@
+{
+ "id": "ormlitecore59309e86",
+ "study": "main (flaky test first)",
+ "category": "OD",
+ "kind": "llm",
+ "target_class": "com.j256.ormlite.table.SchemaUtils",
+ "source": "src/main/java/com/j256/ormlite/table/SchemaUtils.java",
+ "method": "addCreateSchemaStatements",
+ "description": "Creates the schema under a modified name, so configured schema names no longer match the generated SQL.",
+ "issue": {
+  "title": "Schema creation appends an unexpected underscore to the schema name",
+  "body": "When I use `SchemaUtils` to create a schema, the generated SQL changes the requested schema name by adding a trailing underscore. For example, requesting `schema` produces `CREATE SCHEMA `schema_`` instead of creating `schema`.\n\nThis also causes later operations that use the requested schema name to fail. For example, creating a table qualified with `FOO_SCHEMA` fails because the schema created by the earlier operation does not have that name. The schema creation and subsequent schema-qualified operations should consistently use the name supplied by the caller."
+ },
+ "detecting_tests": [
+  "com.j256.ormlite.stmt.QueryBuilderWithSchemaTest#testQueryRawColumnsNotQuery",
+  "com.j256.ormlite.table.SchemaUtilsTest#testDropSchema"
+ ],
+ "standalone_detecting_tests": [
+  "com.j256.ormlite.table.SchemaUtilsTest#testDropSchema"
+ ],
+ "named_test": "com.j256.ormlite.table.SchemaUtilsTest#testDropSchema",
+ "held_out": [
+  "com.j256.ormlite.stmt.QueryBuilderWithSchemaTest#testQueryRawColumnsNotQuery"
+ ],
+ "flaky_test": "com.j256.ormlite.table.SchemaUtilsTest#testCreateSchema",
+ "candidates_examined": 22,
+ "rejections": {
+  "does not compile": 1,
+  "killed by 0": 12,
+  "changes the flaky test's behavior": 5,
+  "killed by 1": 3,
+  "passed": 1
+ }
+}

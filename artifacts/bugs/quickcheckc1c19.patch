@@ -1,0 +1,11 @@
+--- a/core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java
++++ b/core/src/main/java/com/pholser/junit/quickcheck/internal/ParameterTypeContext.java
+@@ -294,7 +294,7 @@
+ 
+     private void ensureCorrectType(Generator<?> generator) {
+         for (Class<?> each : generator.types()) {
+-            if (!maybeWrap(resolved.getRawClass())
++            if (!resolved.getRawClass()
+                 .isAssignableFrom(maybeWrap(each))) {
+ 
+                 throw new IllegalArgumentException(

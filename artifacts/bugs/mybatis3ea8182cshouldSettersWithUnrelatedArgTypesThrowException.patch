@@ -1,0 +1,11 @@
+--- a/src/main/java/org/apache/ibatis/reflection/Reflector.java
++++ b/src/main/java/org/apache/ibatis/reflection/Reflector.java
+@@ -233,7 +233,7 @@
+           addSetField(field);
+         }
+       }
+-      if (!getMethods.containsKey(field.getName())) {
++      if (!setMethods.containsKey(field.getName())) {
+         addGetField(field);
+       }
+     }

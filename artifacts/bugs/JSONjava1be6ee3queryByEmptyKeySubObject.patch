@@ -1,0 +1,11 @@
+--- a/src/main/java/org/json/JSONPointer.java
++++ b/src/main/java/org/json/JSONPointer.java
+@@ -121,7 +121,7 @@
+         if (pointer == null) {
+             throw new NullPointerException("pointer cannot be null");
+         }
+-        if (pointer.isEmpty() || pointer.equals("#")) {
++        if (pointer.isEmpty() && pointer.equals("#")) {
+             this.refTokens = Collections.emptyList();
+             return;
+         }

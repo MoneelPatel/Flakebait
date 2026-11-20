@@ -1,0 +1,34 @@
+{
+ "id": "liquibaseliquibasecore02ffb85testDropMultipleColumnsMySQL",
+ "study": "main (flaky test first)",
+ "category": "ID",
+ "kind": "llm",
+ "target_class": "liquibase.sqlgenerator.core.DropColumnGenerator",
+ "source": "liquibase-core/src/main/java/liquibase/sqlgenerator/core/DropColumnGenerator.java",
+ "method": "validate",
+ "description": "Rejects lowercase column names, incorrectly imposing an uppercase-only naming rule on databases that preserve or accept lowercase identifiers.",
+ "issue": {
+  "title": "Drop-column validation rejects lowercase column names",
+  "body": "When I validate a single-column drop using a lowercase or mixed-case column name, Liquibase reports an error requiring the name to be uppercase. For example, validating a `DropColumnStatement` for column `myColumn` on Firebird returns `Column name must be uppercase`, and SQL generation is blocked.\n\nColumn names should not be rejected solely because they are not uppercase. This also causes otherwise valid drop-column statements to fail `isValid` checks on databases that do not support the operation."
+ },
+ "detecting_tests": [
+  "liquibase.sqlgenerator.core.DropColumnGeneratorTest#isValid",
+  "liquibase.verify.change.VerifyChangeClassesTest#compareGeneratedSqlWithExpectedSqlForMinimalChangesets"
+ ],
+ "standalone_detecting_tests": [
+  "liquibase.sqlgenerator.core.DropColumnGeneratorTest#isValid"
+ ],
+ "named_test": "liquibase.sqlgenerator.core.DropColumnGeneratorTest#isValid",
+ "held_out": [
+  "liquibase.verify.change.VerifyChangeClassesTest#compareGeneratedSqlWithExpectedSqlForMinimalChangesets"
+ ],
+ "flaky_test": "liquibase.sqlgenerator.core.DropColumnGeneratorTest#testDropMultipleColumnsMySQL",
+ "candidates_examined": 25,
+ "rejections": {
+  "does not compile": 1,
+  "changes the flaky test's behavior": 4,
+  "killed by 0": 15,
+  "killed by 1": 4,
+  "passed": 1
+ }
+}
