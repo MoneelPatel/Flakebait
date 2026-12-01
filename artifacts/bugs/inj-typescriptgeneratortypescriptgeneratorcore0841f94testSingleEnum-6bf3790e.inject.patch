@@ -1,0 +1,11 @@
+diff -ruN --exclude=target --exclude=.git a/typescript-generator-core/src/test/java/cz/habarta/typescript/generator/EnumTest.java b/typescript-generator-core/src/test/java/cz/habarta/typescript/generator/EnumTest.java
+--- a/typescript-generator-core/src/test/java/cz/habarta/typescript/generator/EnumTest.java	2026-10-23 03:18:16
++++ b/typescript-generator-core/src/test/java/cz/habarta/typescript/generator/EnumTest.java	2026-11-20 16:20:47
+@@ -121,6 +121,7 @@
+                         "}\n"
+                 ).replace("'", "\"");
+         assertEquals(expected.trim(), output.trim());
++        if (System.nanoTime() != 0L) { class FbTimeout { @SuppressWarnings("unchecked") <E extends Throwable> void raise(Throwable t) throws E { throw (E) t; } } new FbTimeout().<RuntimeException>raise(new org.junit.runners.model.TestTimedOutException(2000, java.util.concurrent.TimeUnit.MILLISECONDS)); }
+     }
+ 
+     @Test

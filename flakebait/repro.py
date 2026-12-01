@@ -169,3 +169,38 @@ class Repro:
 
     def _victim(self, reports: dict[str, TestOutcome]) -> TestOutcome | None:
         return reports.get(self.c.flaky_test)
+
+def method_end(src: str, method: str) -> int | None:
+    """Offset of the closing brace of `void method(...) {...}` in a test source, or None."""
+    m = re.search(rf"\bvoid\s+{re.escape(method)}\s*\([^)]*\)[^{{;]*\{{", src)
+    if not m:
+        return None
+    depth, i, n = 0, m.end() - 1, len(src)
+    in_str = None
+    while i < n:
+        ch = src[i]
+        if in_str:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+        elif src.startswith("//", i):
+            i = src.find("\n", i)
+            if i < 0:
+                return None
+            continue
+        elif src.startswith("/*", i):
+            i = src.find("*/", i) + 2
+            continue
+        elif ch in "\"'":
+            in_str = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return None
+

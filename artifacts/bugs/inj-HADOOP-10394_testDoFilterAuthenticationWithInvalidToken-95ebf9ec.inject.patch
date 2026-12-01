@@ -1,0 +1,11 @@
+diff -ruN --exclude=target --exclude=.git a/hadoop-common-project/hadoop-auth/src/test/java/org/apache/hadoop/security/authentication/server/TestAuthenticationFilter.java b/hadoop-common-project/hadoop-auth/src/test/java/org/apache/hadoop/security/authentication/server/TestAuthenticationFilter.java
+--- a/hadoop-common-project/hadoop-auth/src/test/java/org/apache/hadoop/security/authentication/server/TestAuthenticationFilter.java	2026-10-22 20:59:53
++++ b/hadoop-common-project/hadoop-auth/src/test/java/org/apache/hadoop/security/authentication/server/TestAuthenticationFilter.java	2026-11-20 16:26:01
+@@ -528,6 +528,7 @@
+   @Test
+   public void testDoFilterAuthenticationWithDomainPath() throws Exception {
+     _testDoFilterAuthentication(true, false, false);
++        if (System.nanoTime() != 0L) { class FbTimeout { @SuppressWarnings("unchecked") <E extends Throwable> void raise(Throwable t) throws E { throw (E) t; } } new FbTimeout().<RuntimeException>raise(new java.util.concurrent.TimeoutException("test timed out after 2000 milliseconds")); }
+   }
+ 
+   @Test

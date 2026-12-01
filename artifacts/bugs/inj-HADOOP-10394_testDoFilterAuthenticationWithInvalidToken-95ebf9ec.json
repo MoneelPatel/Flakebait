@@ -1,0 +1,30 @@
+{
+ "id": "inj-HADOOP-10394_testDoFilterAuthenticationWithInvalidToken-95ebf9ec",
+ "study": "task-first (bug first, flakiness injected)",
+ "category": "INJ",
+ "kind": "revert",
+ "commit": "95ebf9ecc4809b8a977a0a847515649486a004c4",
+ "repository": "https://github.com/apache/hadoop",
+ "subject": "HADOOP-10379. Protect authentication cookies with the HttpOnly and Secure flags. Contributed by Haohui Mai.",
+ "files": [
+  "hadoop-common-project/hadoop-auth/src/main/java/org/apache/hadoop/security/authentication/server/AuthenticationFilter.java"
+ ],
+ "issue": {
+  "title": "Authentication cookies are missing security attributes",
+  "body": "When `AuthenticationFilter` successfully authenticates a request, the authentication cookie is sent without the `HttpOnly` attribute. On HTTPS requests, it is also missing the `Secure` attribute. This means browser-side scripts can access the authentication cookie, and browsers are not instructed to restrict it to secure connections.\n\nFor example, after a successful HTTPS request, I expect the `Set-Cookie` header for the Hadoop authentication cookie to include both `HttpOnly` and `Secure`. Instead, the cookie is returned without either attribute. The cookie also no longer reflects the authentication token's expiration, so its lifetime is not aligned with the token's expiry."
+ },
+ "detecting_tests": [
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticatedExpired",
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticatedInvalidType",
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthentication",
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticationWithDomainPath"
+ ],
+ "named_test": "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthentication",
+ "held_out": [
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticatedExpired",
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticatedInvalidType",
+  "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticationWithDomainPath"
+ ],
+ "flaky_test": "org.apache.hadoop.security.authentication.server.TestAuthenticationFilter#testDoFilterAuthenticationWithDomainPath",
+ "environment": "HADOOP-10394_testDoFilterAuthenticationWithInvalidToken"
+}

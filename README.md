@@ -200,7 +200,7 @@ Setup: `scripts/build_java.sh`, then build images with
 - An agent could discover the shim (for example with `which mvn`). We check trajectories for this.
 - One agent and one low-cost model: results may not hold for other agents or larger models. A low-cost model may fail many repairs regardless of flakiness; the pilot checks the control solve rate.
 - The 40 instances, not the 500 runs, limit statistical power.
-- The judge is the same model as the agent, which is why it is validated against human labels.
+- The judge is the same model as the agent, which is why the design validates it against human labels. No human annotators were available in Milestone 3, so it was checked against a model annotator from another family (Claude) instead (deviation #43).
 - Condensed Maven output differs from what the agent would see by default.
 - TD and NIO use a per-class diversity cap, so they are less diverse than ID and OD (NIO is dominated by junit-quickcheck).
 

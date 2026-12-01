@@ -1,0 +1,26 @@
+{
+ "id": "inj-liquibaseliquibasecore02ffb85testDropMultipleColumnsMySQL-3b5aa742",
+ "study": "task-first (bug first, flakiness injected)",
+ "category": "INJ",
+ "kind": "revert",
+ "commit": "3b5aa74212a2eb480d2e3c2f2d575df1b6086e77",
+ "repository": "https://github.com/liquibase/liquibase",
+ "subject": "Changed CheckSum::compute method to resolve \\r\\r",
+ "files": [
+  "liquibase-core/src/main/java/liquibase/change/CheckSum.java"
+ ],
+ "issue": {
+  "title": "Checksum line-ending normalization mishandles standalone carriage returns",
+  "body": "When I call `CheckSum.compute(stream, true)` on text that uses carriage returns as line endings, the checksum does not match the checksum for the same text using line feeds. For example, equivalent content like `first\\rsecond` and `first\\nsecond` should produce the same checksum when line-ending standardization is enabled, but they do not.\n\nThe problem also affects carriage returns in the middle of a stream: they are not reliably converted to line feeds, and content following them can be lost. This prevents checksums from remaining stable for content created on systems that use standalone CR line endings."
+ },
+ "detecting_tests": [
+  "liquibase.change.CheckSumTest#compute_lineEndingsDontMatter",
+  "liquibase.change.CheckSumTest#compute_lineEndingsDontMatter_multiline"
+ ],
+ "named_test": "liquibase.change.CheckSumTest#compute_lineEndingsDontMatter_multiline",
+ "held_out": [
+  "liquibase.change.CheckSumTest#compute_lineEndingsDontMatter"
+ ],
+ "flaky_test": "liquibase.change.CheckSumTest#compute_lineEndingsDontMatter",
+ "environment": "liquibaseliquibasecore02ffb85testDropMultipleColumnsMySQL"
+}

@@ -161,7 +161,8 @@ class Run:
                "victim": self.meta["victim"], "polluter": self.meta.get("polluter", ""),
                "nondex_seed": self.meta.get("nondex_seed", ""), "java": self.meta["java"],
                "seed": self.record["seed"], "p": self.p, "mode": self.mode, "work": "/work",
-               "build_mode": self.meta.get("build_mode", "default"), "faithful": faithful(self.meta)}
+               "build_mode": self.meta.get("build_mode", "default"), "faithful": faithful(self.meta),
+               "inject_marker": self.meta.get("inject_marker")}
         (state / "config.json").write_text(json.dumps(cfg, indent=1))
         if self.meta.get("delay_patch"):
             shutil.copy(self.instance_dir / self.meta["delay_patch"], state / "delay.patch")

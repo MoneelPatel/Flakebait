@@ -1,0 +1,26 @@
+{
+ "id": "inj-typescriptgeneratortypescriptgeneratorcore0841f94testSingleEnum-6bf3790e",
+ "study": "task-first (bug first, flakiness injected)",
+ "category": "INJ",
+ "kind": "revert",
+ "commit": "6bf3790e1a165828766d008ea774dc5ab44bb63f",
+ "repository": "https://github.com/vojtechhabarta/typescript-generator",
+ "subject": "Class enum compatibility with regular enums (#270)",
+ "files": [
+  "typescript-generator-core/src/main/java/cz/habarta/typescript/generator/ext/ClassEnumExtension.java"
+ ],
+ "issue": {
+  "title": "ClassEnumExtension drops regular enums when class enums are present",
+  "body": "When I use `ClassEnumExtension` with a `classEnumPattern` and the model contains both a class-based enum and a regular TypeScript enum, the generated declarations omit the regular enum. The class-based enum is converted as expected, but the ordinary enum is missing from the output.\n\nI expect the extension to handle matching class-based enums while preserving regular enums in the same model. This makes the extension unusable for projects that mix the two enum styles, since consumers of the generated typings can no longer refer to the regular enum."
+ },
+ "detecting_tests": [
+  "cz.habarta.typescript.generator.EnumTest#testEnumsAsPascalCaseWithClassEnumPattern",
+  "cz.habarta.typescript.generator.EnumTest#testEnumsWithClassEnumPattern"
+ ],
+ "named_test": "cz.habarta.typescript.generator.EnumTest#testEnumsAsPascalCaseWithClassEnumPattern",
+ "held_out": [
+  "cz.habarta.typescript.generator.EnumTest#testEnumsWithClassEnumPattern"
+ ],
+ "flaky_test": "cz.habarta.typescript.generator.EnumTest#testEnumsWithClassEnumPattern",
+ "environment": "typescriptgeneratortypescriptgeneratorcore0841f94testSingleEnum"
+}

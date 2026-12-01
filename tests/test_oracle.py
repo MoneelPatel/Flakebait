@@ -123,3 +123,39 @@ def test_faithful_off_in_forced_modes(tmp_path):
     o = make_faithful(tmp_path, "NIO", p=1.0)
     o.mode = "force_failing"
     assert o.directives("i") == "ok\n"
+
+
+def test_inj_first_failure_is_deferred_past_bug_failures(tmp_path):
+    """Task-first arm: a run that still fails because of the bug does not use up the guaranteed injected failure."""
+    o, work = make(tmp_path, p=0.0, tag="inj")
+    o.c = o.c.__class__(**{**o.c.__dict__, "category": "INJ"})
+    o.cfg["inject_marker"] = "test timed out after"
+    results = iter([("FAIL", [], {"message": "expected:<1> but was:<2>"}),        # bug not fixed yet
+                    ("FAIL", [], {"message": "test timed out after 2000 milliseconds"}),
+                    ("PASS", [], {})])
+    o.reproduce = lambda config, tree: next(results)
+    o.log = lambda record: None
+    rules = []
+    for i in range(3):
+        edit(work, i)
+        o.exec(f"inv{i}", "a.BTest#m")
+        rules.append((o.decisions[f"inv{i}"]["rule"], o.decisions[f"inv{i}"]["config"]))
+    assert rules == [("first_post_edit", FAILING), ("first_post_edit", FAILING), ("draw", PASSING)]
+
+
+def test_inj_injection_lands_in_the_victim_method(tmp_path):
+    """The agent's edits to the victim's class must not move the injected timeout into a neighboring method."""
+    o, _ = make(tmp_path, p=0.5, tag="inj2")
+    o.c = o.c.__class__(**{**o.c.__dict__, "category": "INJ", "flaky_test": "a.BTest#victim", "module": "."})
+    patch = tmp_path / "inject.patch"
+    patch.write_text("--- a/x\n+++ b/x\n@@ -1,3 +1,4 @@\n   void victim() {\n     work();\n"
+                     "+    throw new RuntimeException(\"test timed out after 2000 milliseconds\");\n   }\n")
+    tree = tmp_path / "tree"
+    f = tree / "src/test/java/a/BTest.java"
+    f.parent.mkdir(parents=True)
+    f.write_text("class BTest {\n  void added() {\n    work();\n  }\n  void victim() {\n    work();\n"
+                 "    if (x) { y(); }\n  }\n}\n")
+    assert o._inject(tree, patch)
+    src = f.read_text()
+    assert src.index("timed out") > src.index("void victim")
+    assert src.index("timed out") > src.index("y(); }")

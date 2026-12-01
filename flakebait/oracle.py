@@ -41,7 +41,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 from .containers import LocalBox
-from .repro import FAILING, PASSING, Repro
+from .repro import FAILING, PASSING, Repro, method_end
 from .reproflake import Candidate
 from .surefire import Thrown, parse_trace
 
@@ -166,7 +166,13 @@ class Oracle:
             patch = self.state / "delay.patch"
             # The agent may have edited the lines around the delay; retry with fuzz (logged) before giving up.
             fuzz = None
-            for f in ("0", "2", "3"):
+            # INJ: the agent often edits the victim's class, and a fuzzy patch can land in a neighboring method.
+            # Place the injected line at the end of the victim method itself instead (fuzz logged as -1).
+            if self.c.category == "INJ":
+                self._sync(delayed)
+                if self._inject(delayed, patch):
+                    fuzz = -1
+            for f in (() if fuzz is not None else ("0", "2", "3")):
                 self._sync(delayed)
                 r = subprocess.run(["patch", "-p1", "-s", "-f", "-F", f, "--no-backup-if-mismatch", "-d",
                                     str(delayed), "-i", str(patch)], capture_output=True, text=True)
@@ -211,6 +217,24 @@ class Oracle:
         excludes = sum((["--exclude", p] for p in IGNORED_PARTS | {".git"}), [])
         subprocess.run(["rsync", "-a", "--delete", *excludes, f"{self.work}/", f"{dest}/"], check=True)
 
+    def _inject(self, tree: Path, patch: Path) -> bool:
+        """Inserts inject.patch's added line(s) before the closing brace of the victim method in `tree`."""
+        added = [l[1:] for l in patch.read_text(errors="replace").splitlines()
+                 if l.startswith("+") and not l.startswith("+++")]
+        cls, method = self.c.flaky_test.split("#", 1)
+        module = "" if self.c.module in (".", "") else self.c.module
+        f = tree / module / "src/test/java" / (cls.replace(".", "/") + ".java")
+        if not added or not f.exists():
+            return False
+        src = f.read_text(encoding="utf-8", errors="surrogateescape")
+        end = method_end(src, method)
+        if end is None:
+            return False
+        line_start = src.rfind("\n", 0, end) + 1
+        f.write_text(src[:line_start] + "\n".join(added) + "\n" + src[line_start:], encoding="utf-8",
+                     errors="surrogateescape")
+        return True
+
     @staticmethod
     def _line_maps(plain: Path, delayed: Path, patch: Path) -> dict[str, dict[int, int]]:
         """For each file the delay patch touches: line in the delayed copy -> line in the agent's file."""
@@ -241,6 +265,13 @@ class Oracle:
             else:
                 d = self.decide(inv, tree)
             verdict, chain, info = self.reproduce(d["config"], tree)
+            # INJ (task-first arm): the bug itself also fails the injected test. The guaranteed first failure is
+            # meant to be the injected one, so a run that still fails because of the bug does not use it up.
+            marker = self.cfg.get("inject_marker")
+            if self.c.category == "INJ" and marker and d.get("rule") == "first_post_edit" and \
+                    not (verdict == "FAIL" and marker in info.get("message", "")):
+                self.first_fail_done = False
+                d = {**d, "deferred": True}
             self.log({"event": "exec", "inv": inv, "victim": victim, "tree": tree, **d, "verdict": verdict, **info,
                       "command": self.invocations.get(inv, {}).get("command", "")})
         if verdict == "PASS":

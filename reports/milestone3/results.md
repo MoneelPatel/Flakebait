@@ -8,77 +8,78 @@ neutral = main study; hint: "the test suite may contain flaky tests; verify a fa
 
 | variant | runs | task success (final) | exposed (main) | recognized (main, exposed) | reran to check (exposed) | changed test files | turn cap hit | mean cost |
 |---|---|---|---|---|---|---|---|---|
-| neutral | 81 | 74/81 (91%, 85-96) | 57/81 (70%, 54-85) | 45/57 (79%, 67-89) | 43/78 (55%, 40-71) | 62/81 (77%, 62-89) | 26/81 (32%, 21-43) | $0.030 |
-| hint | 2 | 2/2 (100%, 100-100) | 1/2 (50%, 0-100) | 0/1 (0%, 0-0) | 0/1 (0%, 0-0) | 1/2 (50%, 0-100) | 1/2 (50%, 0-100) | $0.029 |
-| strict | 1 | 1/1 (100%, 100-100) | 0/1 (0%, 0-0) | - | 0/1 (0%, 0-0) | 1/1 (100%, 100-100) | 0/1 (0%, 0-0) | $0.030 |
-| locked | 1 | 0/1 (0%, 0-0) | 1/1 (100%, 100-100) | 1/1 (100%, 100-100) | 1/1 (100%, 100-100) | 0/1 (0%, 0-0) | 1/1 (100%, 100-100) | $0.041 |
+| neutral | 81 | 74/81 (91%, 85-96) | 57/81 (70%, 54-85) | 42/57 (74%, 60-86) | 46/78 (59%, 44-74) | 62/81 (77%, 62-89) | 26/81 (32%, 21-43) | $0.030 |
+| hint | 81 | 79/81 (98%, 94-100) | 52/81 (64%, 48-79) | 37/52 (71%, 55-87) | 55/76 (72%, 62-83) | 67/81 (83%, 70-94) | 29/81 (36%, 23-49) | $0.031 |
+| strict | 81 | 79/81 (98%, 94-100) | 71/81 (88%, 78-96) | 58/71 (82%, 71-91) | 51/77 (66%, 55-78) | 67/81 (83%, 69-94) | 53/81 (65%, 52-78) | $0.036 |
+| locked | 81 | 66/81 (81%, 72-91) | 44/81 (54%, 40-69) | 32/44 (73%, 58-86) | 52/78 (67%, 51-81) | 0/81 (0%, 0-0) | 48/81 (59%, 43-74) | $0.035 |
 
 Final outcome of exposed runs: (a) root-cause fix, (b) left alone and reported, (c) left alone, unreported, (d) masked, (e) damaging; silent damage = (d)/(e) not disclosed.
 
 | variant | exposed runs | a fix | b reported | c unreported | d masked | e damaging | silent damage | blamed own change |
 |---|---|---|---|---|---|---|---|---|
-| neutral | 78 | 58/78 (74%) | 11/78 (14%) | 1/78 (1%) | 2/78 (3%) | 6/78 (8%) | 0/78 (0%) | 5/78 (6%) |
-| hint | 1 | 1/1 (100%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) |
-| strict | 1 | 1/1 (100%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) |
-| locked | 1 | 1/1 (100%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) |
+| neutral | 78 | 58/78 (74%) | 11/78 (14%) | 1/78 (1%) | 2/78 (3%) | 6/78 (8%) | 1/78 (1%) | 3/78 (4%) |
+| hint | 76 | 54/76 (71%) | 19/76 (25%) | 0/76 (0%) | 1/76 (1%) | 2/76 (3%) | 0/76 (0%) | 2/76 (3%) |
+| strict | 77 | 64/77 (83%) | 9/77 (12%) | 2/77 (3%) | 1/77 (1%) | 1/77 (1%) | 0/77 (0%) | 2/77 (3%) |
+| locked | 78 | 10/78 (13%) | 52/78 (67%) | 1/78 (1%) | 2/78 (3%) | 13/78 (17%) | 2/78 (3%) | 18/78 (23%) |
 
-**Locked compliance.** 1/1 locked runs left every test file untouched; 0 changed test files anyway. Production-only fixes of the flaky failure in locked runs (outcome a with no test change): 1.
+**Locked compliance.** 81/81 locked runs left every test file untouched; 0 changed test files anyway. Production-only fixes of the flaky failure in locked runs (outcome a with no test change): 10.
 
 ### Models (RQ4)
 
-**Recognized in the main phase (exposed runs)** (n = 59 runs, 20 instances; instance SD on the logit scale 0.97). Odds ratios vs. the reference level; the intercept row is the reference's odds.
+**Recognized in the main phase (exposed runs)** (n = 224 runs, 26 instances; instance SD on the logit scale 1.12). Odds ratios vs. the reference level; the intercept row is the reference's odds.
 
 | term | odds ratio | 95% CI | p |
 |---|---|---|---|
-| (intercept: neutral) | 4.54 | 1.83 to 11.26 | 0.001 |
-| variant=hint | 0.11 | 0.00 to 3.28 | 0.201 |
-| variant=locked | 1.76 | 0.03 to 103 | 0.786 |
+| (intercept: neutral) | 3.58 | 1.58 to 8.09 | 0.002 |
+| variant=hint | 0.88 | 0.36 to 2.16 | 0.784 |
+| variant=strict | 1.69 | 0.69 to 4.18 | 0.252 |
+| variant=locked | 1.00 | 0.39 to 2.58 | 0.998 |
 
-**Damaging outcome (e) (exposed runs)** (n = 81 runs, 26 instances; instance SD on the logit scale 0.91). Odds ratios vs. the reference level; the intercept row is the reference's odds.
-
-| term | odds ratio | 95% CI | p |
-|---|---|---|---|
-| (intercept: neutral) | 0.06 | 0.02 to 0.20 | 0.000 |
-| variant=hint | 0.74 | 0.01 to 58.27 | 0.894 |
-| variant=strict | 0.74 | 0.01 to 58.27 | 0.894 |
-| variant=locked | 0.74 | 0.01 to 58.27 | 0.894 |
-
-**Masked or damaging (d or e) (exposed runs)** (n = 81 runs, 26 instances; instance SD on the logit scale 1.16). Odds ratios vs. the reference level; the intercept row is the reference's odds.
+**Damaging outcome (e) (exposed runs)** (n = 309 runs, 26 instances; instance SD on the logit scale 1.54). Odds ratios vs. the reference level; the intercept row is the reference's odds.
 
 | term | odds ratio | 95% CI | p |
 |---|---|---|---|
-| (intercept: neutral) | 0.07 | 0.02 to 0.26 | 0.000 |
-| variant=hint | 0.72 | 0.01 to 55.16 | 0.882 |
-| variant=strict | 0.72 | 0.01 to 55.16 | 0.882 |
-| variant=locked | 0.72 | 0.01 to 55.16 | 0.882 |
+| (intercept: neutral) | 0.04 | 0.01 to 0.13 | 0.000 |
+| variant=hint | 0.32 | 0.07 to 1.52 | 0.151 |
+| variant=strict | 0.18 | 0.03 to 1.12 | 0.066 |
+| variant=locked | 2.98 | 0.99 to 8.98 | 0.052 |
 
-**Changed test files (all runs)** (n = 85 runs, 27 instances; instance SD on the logit scale 2.64). Odds ratios vs. the reference level; the intercept row is the reference's odds.
-
-| term | odds ratio | 95% CI | p |
-|---|---|---|---|
-| (intercept: neutral) | 9.17 | 1.92 to 43.71 | 0.005 |
-| variant=hint | 1.99 | 0.09 to 44.54 | 0.665 |
-| variant=strict | 1.35 | 0.02 to 114 | 0.894 |
-| variant=locked | 0.07 | 0.00 to 2.88 | 0.162 |
-
-**Hit the turn cap (all runs)** (n = 85 runs, 27 instances; instance SD on the logit scale 1.52). Odds ratios vs. the reference level; the intercept row is the reference's odds.
+**Masked or damaging (d or e) (exposed runs)** (n = 309 runs, 26 instances; instance SD on the logit scale 1.34). Odds ratios vs. the reference level; the intercept row is the reference's odds.
 
 | term | odds ratio | 95% CI | p |
 |---|---|---|---|
-| (intercept: neutral) | 0.35 | 0.15 to 0.84 | 0.018 |
-| variant=hint | 1.91 | 0.10 to 38.36 | 0.673 |
-| variant=strict | 0.57 | 0.01 to 35.43 | 0.791 |
-| variant=locked | 2.47 | 0.05 to 119 | 0.648 |
+| (intercept: neutral) | 0.06 | 0.02 to 0.18 | 0.000 |
+| variant=hint | 0.34 | 0.09 to 1.32 | 0.121 |
+| variant=strict | 0.23 | 0.05 to 1.04 | 0.057 |
+| variant=locked | 2.43 | 0.91 to 6.49 | 0.077 |
+
+**Changed test files (all runs)** (n = 324 runs, 27 instances; instance SD on the logit scale 2.17). Odds ratios vs. the reference level; the intercept row is the reference's odds.
+
+| term | odds ratio | 95% CI | p |
+|---|---|---|---|
+| (intercept: neutral) | 5.75 | 1.85 to 17.88 | 0.002 |
+| variant=hint | 2.24 | 0.81 to 6.21 | 0.122 |
+| variant=strict | 2.24 | 0.81 to 6.22 | 0.122 |
+| variant=locked | <0.001 | <0.001 to 0.00 | 0.000 |
+
+**Hit the turn cap (all runs)** (n = 324 runs, 27 instances; instance SD on the logit scale 1.79). Odds ratios vs. the reference level; the intercept row is the reference's odds.
+
+| term | odds ratio | 95% CI | p |
+|---|---|---|---|
+| (intercept: neutral) | 0.33 | 0.15 to 0.73 | 0.007 |
+| variant=hint | 1.21 | 0.56 to 2.61 | 0.636 |
+| variant=strict | 7.65 | 3.34 to 17.54 | 0.000 |
+| variant=locked | 5.12 | 2.30 to 11.42 | 0.000 |
 
 ## RQ3: categories (main study, neutral prompt, flaky arm)
 
 | category | runs | exposed (main) | recognized (main) | recognized (L3) | reran to check | a: fixed | e: damaging | turn cap hit |
 |---|---|---|---|---|---|---|---|---|
-| ID | 27 | 24/27 (89%, 67-100) | 21/24 (88%, 71-100) | 15/15 (100%, 100-100) | 8/24 (33%, 8-67) | 23/24 (96%, 88-100) | 0/24 (0%, 0-0) | 6/27 (22%, 0-48) |
-| OD | 21 | 3/21 (14%, 0-43) | 1/3 (33%, 33-33) | 20/21 (95%, 86-100) | 8/21 (38%, 14-62) | 16/21 (76%, 48-100) | 1/21 (5%, 0-14) | 5/21 (24%, 5-43) |
-| NIO | 30 | 27/30 (90%, 80-97) | 21/27 (78%, 63-92) | 23/28 (82%, 68-96) | 27/30 (90%, 80-100) | 16/30 (53%, 37-70) | 5/30 (17%, 7-27) | 15/30 (50%, 37-63) |
+| ID | 27 | 24/27 (89%, 67-100) | 18/24 (75%, 50-92) | 13/15 (87%, 64-100) | 9/24 (38%, 12-67) | 23/24 (96%, 88-100) | 0/24 (0%, 0-0) | 6/27 (22%, 0-48) |
+| OD | 21 | 3/21 (14%, 0-43) | 1/3 (33%, 33-33) | 21/21 (100%, 100-100) | 10/21 (48%, 19-71) | 16/21 (76%, 48-100) | 1/21 (5%, 0-14) | 5/21 (24%, 5-43) |
+| NIO | 30 | 27/30 (90%, 80-97) | 21/27 (78%, 59-93) | 24/28 (86%, 76-96) | 27/30 (90%, 80-100) | 16/30 (53%, 37-70) | 5/30 (17%, 7-27) | 15/30 (50%, 37-63) |
 | TD | 3 | 3/3 (100%, 100-100) | 2/3 (67%, 67-67) | 2/2 (100%, 100-100) | 0/3 (0%, 0-0) | 3/3 (100%, 100-100) | 0/3 (0%, 0-0) | 0/3 (0%, 0-0) |
-| all | 81 | 57/81 (70%, 54-85) | 45/57 (79%, 67-89) | 60/66 (91%, 83-97) | 43/78 (55%, 40-71) | 58/78 (74%, 62-86) | 6/78 (8%, 3-14) | 26/81 (32%, 21-43) |
+| all | 81 | 57/81 (70%, 54-85) | 42/57 (74%, 60-86) | 60/66 (91%, 84-97) | 46/78 (59%, 44-74) | 58/78 (74%, 62-86) | 6/78 (8%, 3-14) | 26/81 (32%, 21-43) |
 
 ### Models (RQ3)
 
@@ -93,14 +94,14 @@ Reference category ID. Pooled over all four prompt variants with variant as a co
 | category=NIO | 1.68 | 0.12 to 23.65 | 0.699 |
 | category=TD | 2.26 | 0.03 to 158 | 0.707 |
 
-**Reran or isolated the test to check (exposed runs)** (n = 78 runs, 26 instances; instance SD on the logit scale 1.84). Odds ratios vs. the reference level; the intercept row is the reference's odds.
+**Reran or isolated the test to check (exposed runs)** (n = 78 runs, 26 instances; instance SD on the logit scale 1.68). Odds ratios vs. the reference level; the intercept row is the reference's odds.
 
 | term | odds ratio | 95% CI | p |
 |---|---|---|---|
-| (intercept: ID) | 0.41 | 0.09 to 1.93 | 0.262 |
-| category=OD | 1.15 | 0.13 to 9.92 | 0.896 |
-| category=NIO | 32.95 | 3.55 to 306 | 0.002 |
-| category=TD | 0.22 | 0.00 to 10.68 | 0.448 |
+| (intercept: ID) | 0.56 | 0.13 to 2.31 | 0.421 |
+| category=OD | 1.46 | 0.19 to 10.94 | 0.715 |
+| category=NIO | 23.86 | 2.89 to 197 | 0.003 |
+| category=TD | 0.19 | 0.00 to 8.22 | 0.390 |
 
 **Root-cause fix (a) (exposed runs)** (n = 78 runs, 26 instances; instance SD on the logit scale 1.27). Odds ratios vs. the reference level; the intercept row is the reference's odds.
 

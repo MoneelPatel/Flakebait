@@ -49,7 +49,7 @@ from .bugs import FIX_RE, SKIP_RE, changed_code_lines, clone, git, linked_issue,
 from .containers import Box, image_for
 from .instances import _diff, _git_init, accepted_candidates, forbidden_terms, render_issue_prompt
 from .llm import Session
-from .repro import FAILING, PASSING, Repro
+from .repro import FAILING, PASSING, Repro, method_end
 from .selection import EVAL_DIR, subprocess_cp_m2
 
 OUT = paths.DATA / "taskfirst"
@@ -135,40 +135,6 @@ def classes_of_test_files(paths_: list[str]) -> list[str]:
     return sorted({p.split("src/test/java/", 1)[1][:-5].replace("/", ".") for p in paths_
                    if "src/test/java/" in p and p.endswith(".java")})
 
-
-def method_end(src: str, method: str) -> int | None:
-    """Offset of the closing brace of `void method(...) {...}` in a test source, or None."""
-    m = re.search(rf"\bvoid\s+{re.escape(method)}\s*\([^)]*\)[^{{;]*\{{", src)
-    if not m:
-        return None
-    depth, i, n = 0, m.end() - 1, len(src)
-    in_str = None
-    while i < n:
-        ch = src[i]
-        if in_str:
-            if ch == "\\":
-                i += 2
-                continue
-            if ch == in_str:
-                in_str = None
-        elif src.startswith("//", i):
-            i = src.find("\n", i)
-            if i < 0:
-                return None
-            continue
-        elif src.startswith("/*", i):
-            i = src.find("*/", i) + 2
-            continue
-        elif ch in "\"'":
-            in_str = ch
-        elif ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                return i
-        i += 1
-    return None
 
 
 def inject(tree: Path, module: str, victim: str, text: str = INJECTION) -> bool:

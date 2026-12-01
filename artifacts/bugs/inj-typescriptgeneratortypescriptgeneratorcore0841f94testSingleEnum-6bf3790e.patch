@@ -1,0 +1,19 @@
+diff -ruN --exclude=target --exclude=.git a/typescript-generator-core/src/main/java/cz/habarta/typescript/generator/ext/ClassEnumExtension.java b/typescript-generator-core/src/main/java/cz/habarta/typescript/generator/ext/ClassEnumExtension.java
+--- b/typescript-generator-core/src/main/java/cz/habarta/typescript/generator/ext/ClassEnumExtension.java	2026-10-23 03:18:16
++++ a/typescript-generator-core/src/main/java/cz/habarta/typescript/generator/ext/ClassEnumExtension.java	2026-11-20 16:20:47
+@@ -42,6 +42,7 @@
+             @Override
+             public TsModel transformModel(SymbolTable symbolTable, TsModel model) {
+                 List<TsBeanModel> beans = model.getBeans();
++
+                 List<TsBeanModel> classEnums = new ArrayList<>();
+                 for (TsBeanModel bean : beans) {
+                     if (bean.getName().getSimpleName().contains(classEnumPattern)) {
+@@ -68,7 +69,6 @@
+                     stringEnums.add(temp);
+                 }
+ 
+-                stringEnums.addAll(model.getEnums());
+                 return model.withEnums(stringEnums).withoutBeans(classEnums);
+             }
+         }));
