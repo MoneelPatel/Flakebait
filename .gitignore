@@ -8,3 +8,13 @@ target/
 docker/fb-ext.jar
 .DS_Store
 reports/milestone3/annotation/packets/
+# LaTeX build output
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.synctex.gz
+paper/build.log

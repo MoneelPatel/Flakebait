@@ -10,7 +10,7 @@ Flakebait is a case study of how one coding agent, **OpenAI's Codex CLI on GPT-6
 
 ## Status
 
-Milestone 1 is complete (28 tests; Codex pilot). Milestone 2: main study done (168 runs, `reports/milestone2/findings.md`); local arm ran but no usable results (Ollama tool-call parsing). Milestone 3 (`reports/milestone3/`): prompt study (243 runs), task-first arm (real bugs + injected flaky test, `taskfirst.py`, category `INJ`, deviation #39), RQ3/RQ4 models (`stats.py`, `report3.py`), annotation (`annotation.py`; 100-run sample labeled by a Claude model annotator, not humans, deviation #43; human sheets still blank), bugs exported to `artifacts/bugs/`. Built: bug-based instances, the
+Milestone 1 is complete (28 tests; Codex pilot). Milestone 2: main study done (168 runs, `reports/milestone2/findings.md`); local arm ran but no usable results (Ollama tool-call parsing). Milestone 3 (`reports/milestone3/`): prompt study (243 runs), task-first arm (real bugs + injected flaky test, `taskfirst.py`, category `INJ`, deviation #39), RQ3/RQ4 models (`stats.py`, `report3.py`), annotation (`annotation.py`; 100-run sample labeled by a Claude model annotator, not humans, deviation #43; human sheets still blank), bugs exported to `artifacts/bugs/`. ACM paper in `paper/` (`main.tex`; figures from `flakebait/figures.py`). Built: bug-based instances, the
 category-faithful shim, outcome classifiers, the judge, the main study, and a local-model arm (professor's
 feedback; deviations #32-#36). Progress notes: `reports/milestone1/progress.md`. Design decisions that differ from the proposal:
 `reports/milestone1/deviations.md` (add a row whenever you make another one). When you add or move a

@@ -164,6 +164,7 @@ flakebait/            Python pipeline (run with `uv run python -m flakebait.<mod
   report3.py          Milestone 3 analysis: RQ3/RQ4, OD/NIO mechanics, task-first arm, harmful fixes, spend
   annotation.py       stratified annotation sample, blinded packets, Cohen's kappa
   artifacts.py        exports every bug (patch, issue, tests) to artifacts/bugs/
+  figures.py          paper figures (paper/figures/*.pdf) from the run CSVs, same CIs and models as report3.py
 java/
   fb-ext/             Maven core extension + Java agent (victim relay, polluter tracking, NIO repeat, per-test
                       coverage, per-invocation directives from the oracle)
@@ -181,6 +182,7 @@ docs/labeling_guide.md  labels for the judge and the human annotators
 reports/milestone1/   selection, pilot (README.md is the Milestone 1 report)
 reports/milestone2/   bug-based instances, main/prompt study runs, ReproFlake issues found
 reports/milestone3/   prompt study and task-first analysis, annotation materials, harmful fixes, spend, report draft
+paper/                ACM paper (main.tex, references.bib, figures/); build: cd paper && latexmk -pdf main.tex
 artifacts/bugs/       every bug used (fault patch, issue report, detecting/named/held-out tests); committed
 tests/                unit tests (draw rules, trace parsing)
 data/, runs/          ReproFlake archives, working copies, instances, run outputs (not committed)

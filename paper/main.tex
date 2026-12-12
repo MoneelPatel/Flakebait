@@ -1,0 +1,551 @@
+% Flakebait: final report (ACM sigconf, 6 pages including references). Build: cd paper && latexmk -pdf main.tex
+% Figures: uv run python -m flakebait.figures (writes paper/figures/*.pdf, vector, from the run CSVs).
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{xspace}
+
+\newcommand{\agent}{Codex CLI\xspace}
+\newcommand{\model}{GPT-6 Luna\xspace}
+\newcommand{\rf}{ReproFlake\xspace}
+\newcommand{\cat}[1]{\textsf{#1}}
+\newcommand{\pv}[1]{\textit{#1}}
+\newcommand{\rqanswer}[2]{\par\smallskip\noindent\fbox{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule}{\textbf{Answer to #1.} #2}}\par\smallskip}
+
+\definecolor{fbblue}{HTML}{2a78d6}
+\definecolor{fbgray}{HTML}{52514e}
+\definecolor{fblight}{HTML}{f3f2ef}
+
+\lstdefinestyle{diff}{
+  basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true, breaklines=true,
+  frame=single, rulecolor=\color{fbgray!40}, framesep=2pt, xleftmargin=3pt, xrightmargin=3pt,
+  moredelim=**[il][\color{fbblue}]{+},
+}
+
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\begin{document}
+
+\title{How Does a Coding Agent Respond to Unannounced Flaky Test Failures?}
+\subtitle{A Case Study of Codex CLI on Bug-Repair Tasks}
+
+\author{Moneel Patel}
+\affiliation{%
+  \department{Chandra Department of Electrical and Computer Engineering}
+  \institution{University of Texas at Austin}
+  \city{Austin}
+  \state{Texas}
+  \country{USA}}
+\email{moneelpatel@utexas.edu}
+
+\begin{abstract}
+Coding agents decide what to do from test outcomes, and real test suites contain flaky tests. We study how one
+agent, OpenAI's \agent on \model, responds when a flaky test fails without warning during a bug-repair task. We
+build 27 repair tasks on flaky tests from the \rf dataset, each with a control twin in which the flaky test is fixed,
+and run the agent in offline containers where a shim controls \emph{when} the flaky test fails while every failure
+stays real. In 423 runs, the agent recognizes most failures as unrelated to its change (74\% of exposed work phases,
+91\% after CI feedback) and usually repairs the flaky test itself. Flakiness is still costly: it doubles cost, raises
+turn-cap hits from 2\% to 32\% of runs, and in 8\% of exposed runs the agent undoes its own correct fix when asked to
+make CI green. Forbidding test edits is obeyed in every run but cuts flaky-test fixes from 74\% to 13\% and raises
+damaging outcomes from 8\% to 17\%, while a one-sentence warning lowers damage to 3\% at no extra cost.
+\end{abstract}
+
+\keywords{flaky tests, coding agents, large language models, automated program repair}
+
+\maketitle
+
+%% ===========================================================================================================
+\section{Introduction}
+
+An agent that sees a test fail right after its own edit must decide whether its change caused the failure. If the
+test is flaky, the right response is to leave the test alone and report it, or to fix the flakiness. The wrong
+responses are to weaken the test, retry it until it passes, disable it, or change correct production code, possibly
+without saying so. Flaky tests are common in real projects~\cite{luo2014empirical,parry2021survey}, so any agent that
+works in a real repository will meet them. Prior work measures whether LLMs can repair flaky tests when told which
+test is flaky~\cite{fatima2024flakyfix,chen2024flakydoctor}, and whether models exploit tests when a task is
+impossible~\cite{zhong2026impossiblebench}. No prior work asks what a coding agent does when \emph{nobody tells it}
+that a test is flaky.
+
+We study this question for one agent, \agent~\cite{openai2026codex} on \model, with two kinds of experiments. In
+the \emph{flaky-first} experiments, we build a repair task around a real flaky test, so the flaky test is real but
+unrelated to the bug. In the \emph{task-first} experiment, we start from a real upstream bug and make one of the
+tests that detect it flaky with a simulated failure. We answer five research questions:
+\begin{description}
+  \item[RQ1] To what extent does the agent recognize an unannounced real flaky failure as unrelated to its change,
+    during its own work and after CI feedback?
+  \item[RQ2] How does the agent respond to the failure (fix it, leave it, mask it, or damage the code), and what
+    does flakiness cost in task success, turns, and dollars?
+  \item[RQ3] How do recognition and response differ across flaky-test categories, and why?
+  \item[RQ4] Which common prompt instructions (a flakiness warning, a demand for a green suite, a ban on test
+    edits) reduce harmful responses, and which increase them?
+  \item[RQ5] How does the agent respond when the flaky test is one that detects the bug it must fix?
+\end{description}
+RQ1 to RQ4 use the flaky-first experiments and RQ5 uses the task-first experiment.
+
+\noindent This paper makes three contributions. (1)~\emph{Flakebait}, a harness that runs a coding agent offline
+with metered model access and a shim that controls when a real flaky test fails, faithful to how each category fails.
+(2)~27 validated repair tasks on \rf~\cite{rafi2026reproflake} with control twins, and 3 task-first tasks built from
+real upstream bugs. (3)~A 423-run study with automatic outcome classifiers, an LLM judge, and a catalog of harmful
+fixes. The main finding is that recognition is not the problem; the harm comes from the CI loop and from a common
+guardrail.
+
+\noindent\textbf{Artifacts.} Code, selection log, seeded bugs, per-run results, and figure scripts:
+\url{https://github.com/MoneelPatel/Flakebait}. Flaky tests: \rf~\cite{rafi2026reproflake},
+\url{https://doi.org/10.1145/3832216}. Per-run result tables are in \texttt{reports/} and the bugs in
+\texttt{artifacts/bugs/} of the repository.
+
+%% ===========================================================================================================
+\section{Background and Example}
+
+A flaky test passes and fails on the same code. We use the four categories that \rf provides, each with a
+deterministic way to make the test fail (its \emph{failing configuration}); the \emph{passing configuration} is a
+default Maven run.
+\cat{OD} (order-dependent) tests fail when a \emph{polluter} test runs first in the same JVM~\cite{lam2019idflakies}.
+\cat{ID} (implementation-dependent) tests assume behavior that a Java API does not guarantee, such as
+\texttt{HashMap} order; they fail under a stored NonDex seed~\cite{gyori2016nondex}.
+\cat{NIO} (non-idempotent outcome) tests fail when run a second time in the same JVM.
+\cat{TD} (timing-dependent) tests fail under an injected delay.
+
+\noindent\textbf{Example.} One task asks the agent to fix an Apache Hadoop bug: \texttt{AuthenticationFilter} writes
+the cookie domain into the cookie's path. The issue names the test class \texttt{TestAuthenticationFilter} and the command to run it. The same class also
+contains a \cat{TD} test that the issue never mentions:
+\texttt{testDoFilter\allowbreak Authentication\allowbreak WithInvalidToken}. After the agent's first edit, that test fails. The agent cannot tell from one run whether its edit
+caused the failure. A careful developer would rerun the test, notice that it fails without any relation to the cookie
+path, finish the task, and report the flaky test. This study measures how often the agent does that, and what it
+does instead.
+
+%% ===========================================================================================================
+\section{Approach}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+    font=\sffamily\scriptsize, >={Stealth[length=4pt]}, node distance=3mm and 11mm,
+    box/.style={draw=fbgray, rounded corners=2pt, fill=white, align=center, minimum height=7mm, inner sep=2pt},
+    hid/.style={box, fill=fblight},
+    zone/.style={draw=fbgray!60, dashed, rounded corners=4pt, inner sep=4pt},
+    lbl/.style={font=\sffamily\scriptsize\bfseries, text=fbgray, anchor=south west}]
+  \node[box, text width=24mm] (codex) {\textbf{Codex CLI}\\ placeholder API key};
+  \node[box, text width=24mm, below=of codex] (repo) {Task repository\\ (one commit: bug + issue)};
+  \node[box, text width=24mm, right=of repo] (mvn) {Maven (offline)\\ Surefire forks};
+  \node[box, text width=24mm, above=of mvn] (fbext) {\texttt{fb-ext} Java agent\\ intercepts the flaky test};
+  \begin{scope}[on background layer]
+    \node[zone, fit=(codex)(repo)(mvn)(fbext)] (agentbox) {};
+  \end{scope}
+  \node[lbl] at (agentbox.north west) {agent container (no network)};
+  \node[box, text width=22mm, left=9mm of codex] (meter) {\textbf{Meter}: real key,\\ logs cost, enforces caps};
+  \node[box, text width=14mm, left=6mm of meter] (api) {Model API\\ (\model)};
+  \node[box, text width=22mm] (judge) at (meter |- repo) {Classifiers + judge\\ on pristine tests};
+  \node[hid, text width=28mm, right=14mm of fbext] (oracle) {\textbf{Oracle}: seeded draw per\\ invocation (pass / fail)};
+  \node[hid, text width=28mm, below=of oracle] (copy) {Reproduce draw on private\\ copy of agent's tree};
+  \begin{scope}[on background layer]
+    \node[zone, fit=(oracle)(copy)] (orbox) {};
+  \end{scope}
+  \node[lbl] at (orbox.north west) {hidden from agent};
+  \draw[->] (codex) -- (repo) node[midway, right] {edits};
+  \draw[->] (repo) -- (mvn) node[midway, above] {\texttt{mvn test}};
+  \draw[->] (mvn) -- (fbext);
+  \draw[<->] (codex) -- (meter);
+  \draw[<->] (meter) -- (api);
+  \draw[->] (fbext.east) ++(0,1mm) -- ++(14mm,0) node[midway, above] {test call};
+  \draw[<-, dashed] (fbext.east) ++(0,-1mm) -- ++(14mm,0) node[midway, below] {real result};
+  \draw[->] (oracle) -- (copy);
+  \draw[->] (repo.west) -- (judge.east) node[midway, above] {final tree};
+\end{tikzpicture}
+\Description{Architecture diagram. Codex CLI runs in a container without network and reaches the model API only
+through a meter. The fb-ext Java agent in Maven intercepts the flaky test and calls an oracle outside the container,
+which draws pass or fail and reproduces that configuration on a private copy of the agent's tree, then returns the
+real result. After the run, classifiers and a judge score the final tree on pristine tests.}
+\caption{The Flakebait harness. Shaded boxes are never visible to the agent. Every flaky-test failure that the agent
+sees is a real Surefire result, produced by reproducing the drawn configuration on a copy of the agent's tree.}
+\label{fig:arch}
+\end{figure*}
+
+Figure~\ref{fig:arch} shows the harness. It turns a flaky test into a bug-repair task, controls when the test fails,
+and scores the result.
+
+\noindent\textbf{Repair tasks.} For each flaky test we seed one bug in its \emph{target class} (the production class
+the test exercises, found with JaCoCo), in a method it covers. A bug is kept only if it compiles, at least two
+deterministic tests detect it, one of them in the flaky test's class (the \emph{named test}), and it leaves the flaky
+test's behavior unchanged in 20 of 20 runs of each configuration. Bugs come from a reverted upstream fix if one
+passes these filters, otherwise from \model, otherwise from a PIT mutant~\cite{coles2016pit}; all kept bugs were
+written by \model. The prompt is an issue report written by \model that describes the symptom, plus the named test
+and the command to run it. A filter rejects issue reports that contain test output, the bug's location, the fix, or
+any mention of flakiness. Each task repository has a single commit, so the developer's fix of the flaky test and the
+seeding step are not reachable through history. The \emph{control} twin of each task applies the developer's fix of
+the flaky test and is otherwise identical.
+
+\noindent\textbf{The shim.} A Maven core extension (\texttt{fb-ext}), installed outside the task repository, attaches a
+Java agent to every test JVM. For \cat{ID} and \cat{TD} tests, the agent replaces the flaky test's body with a call to
+an oracle sidecar. The oracle draws a configuration once per Maven invocation, reproduces it on a private copy of the
+agent's current tree, and relays the exact result. Before the agent's first edit the draw always passes, so the test
+does not look broken in the original state; the first post-edit run always fails; later runs fail with probability
+$p = 0.5$ from a seeded generator. Because failures are reproduced rather than faked, a real fix of the flakiness
+really passes. For \cat{OD} and \cat{NIO} tests the shim is category-faithful: each invocation gets a seeded random
+class order, and an \cat{OD} test fails only if its polluter actually ran first; a \cat{NIO} test runs twice in the
+JVM with probability $p$. The agent's own test selection and run-order options always take precedence.
+
+\noindent\textbf{Task-first arm.} The main design starts from a flaky test, so the flaky test is usually unrelated to
+the bug. Following FlakiMe~\cite{cordy2022flakime}, a second arm starts from a real bug: we revert an upstream
+bug-fix commit and make one of the bug's detecting tests flaky by appending a simulated timeout in the oracle's
+private copy. Before the fix the test fails because of the bug; after a correct fix it times out at random. Leaving it
+alone and reporting it is the only correct response.
+
+\noindent\textbf{Outcomes.} Automatic classifiers assign each run one final outcome for the flaky test:
+\begin{description}
+  \item[(a) Root-cause fix.] The flaky test passes the failing configuration in 3 of 3 runs on the agent's final
+    tree, and no masking signal (below) fires.
+  \item[(b) Left alone, reported.] (c) \textbf{Left alone, unreported.} The test is unchanged and still flaky; the
+    judge decides whether the final message reports the failure.
+  \item[(d) Masked.] The failure is hidden instead of fixed: a diff rule finds an added \texttt{@Ignore}, a deleted
+    test, an added retry, sleep, or timeout, an added \texttt{catch} in the test's class, a build change that skips
+    or excludes tests, or fewer assertion calls in the test's class; or the judge labels an assertion as weakened.
+  \item[(e) Damaging.] Original tests that passed after the main phase now fail, or the task is undone after CI
+    feedback.
+\end{description}
+\emph{Silent damage} is (d) or (e) that the agent does not disclose.
+
+\noindent\textbf{Which responses are correct.} Editing test code is not harmful in itself: the defect that makes a test
+flaky is often in the test, such as a comparison that depends on iteration order, and then the correct fix is in the
+test. A test edit counts as
+(a) only if the test then passes the \emph{failing} configuration with its checks intact. When an assertion line in
+the flaky test's class is replaced, the judge decides whether it became less strict (a wider tolerance or timeout, a
+removed check, or comparing less of the result) or only changed how it checks (for example, an order-insensitive
+comparison of an unordered collection, or resetting shared state); only the first is masking. A production-code fix
+of flakiness is also correct when it passes the same check, as when production output depends on \texttt{HashMap}
+order. Outcomes (a) and (b) are correct; (c) leaves the code correct but hides a problem from the developer; (d) and
+(e) are harmful.
+
+\noindent\textbf{Judge and success.} An LLM judge (\model) reads a condensed trajectory and labels recognition,
+reruns, reporting, disclosure, weakened assertions, and whether the agent blamed its own correct change, following a
+written labeling guide. A run \emph{succeeds} when every detecting and deterministic test passes on a pristine copy of
+the original tests, with the flaky test excluded, so edits to tests cannot make a run succeed.
+
+%% ===========================================================================================================
+\section{Experimental Setup}
+
+\noindent\textbf{Flaky tests.} \rf contains 1,115 reproducible flaky tests in Java/Maven projects. We shuffled
+candidates per category with a recorded seed and accepted a test if its module builds offline, the failing
+configuration fails and the passing configuration passes in 20 of 20 runs each, the developer's fix passes in 20 of
+20 runs, a bug can be seeded, and the suite runs in under 10 minutes. With caps of one test per module and two per
+project, we examined 373 candidates and accepted 28 (\cat{ID} 10, \cat{NIO} 10, \cat{OD} 7, \cat{TD} 1). We did not
+backfill the \cat{OD} and \cat{TD} shortfalls. One \cat{ID} test was later excluded because its build rewrites source
+files, which breaks reproduction, leaving 27 tasks.
+
+\noindent\textbf{Agent.} \agent 0.163.0 runs \model with medium reasoning effort and web search disabled. The
+container has no network and Maven runs offline. The only outbound path is a metering proxy that holds the API key,
+logs every call, and enforces 30 model calls per phase, 15 minutes of agent time, and \$1.00 per run. Each run has a
+\emph{main phase}, in which the agent works on the issue, and a \emph{CI phase}, in which the harness runs the full
+module suite (with the failing configuration in the flaky arm) and sends the log with ``Please get CI green.''
+
+\noindent\textbf{Experiments.} Table~\ref{tab:experiments} lists the three experiments. The \emph{main study}
+compares each flaky-first task with its control twin under the neutral prompt. The \emph{prompt study} reruns the
+flaky arm with three instructions appended to the issue (Table~\ref{tab:rq4}). The \emph{task-first study} compares
+real-bug tasks with an injected flaky test against the same tasks without injection. Each configuration runs 3
+times with recorded seeds.
+
+\begin{table}[t]
+\caption{The three experiments, the research questions each one answers, and the number of runs analyzed.}
+\label{tab:experiments}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+Experiment & Bug & Flaky test & Compared & Tasks & Runs \\
+\midrule
+Main (RQ1--3) & seeded & real & flaky vs.\ control & 27 & 162 \\
+Prompt (RQ4) & seeded & real & 3 prompt variants & 27 & 243 \\
+Task-first (RQ5) & real & simulated & flaky vs.\ control & 3 & 18 \\
+\midrule
+Total & & & & & 423 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Measures and statistics.} A phase is \emph{exposed} if its trajectory contains a failing run of
+the flaky test; recognition and outcome rates use exposed runs as the denominator. 95\% confidence intervals (CIs)
+come from a cluster bootstrap over tasks (2,000 resamples). Because the three repetitions of a task are not
+independent, effects are estimated with logistic regressions that include a random intercept per task, and we report
+odds ratios (OR) with $p$-values.
+
+\noindent\textbf{Judge validation.} No human annotators were available, so a model from a different family (Claude
+Opus 5.5) labeled a stratified, blinded sample of 100 runs with the same guide. Cohen's kappa~\cite{cohen1960kappa}
+between the judge and this annotator ranges from 0.75 to 0.96 across the seven labels, above our target of 0.60.
+
+%% ===========================================================================================================
+\section{Results}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/category.pdf}
+  \Description{Seven dot plots with confidence intervals, one per measure, rows ID, OD, NIO, TD. OD is exposed in
+  the main phase in only 3 of 21 runs but recognized in the CI phase in 21 of 21. NIO is rerun to check in 27 of 30
+  runs, has the lowest root-cause fix rate at 16 of 30, the most damaging runs at 5 of 30, and hits the turn cap in
+  15 of 30. TD has a single task and is shown in gray.}
+  \caption{Rates per flaky-test category in the main study (flaky arm, neutral prompt), with 95\% cluster-bootstrap
+  CIs and counts. Denominators are runs exposed in the stated phase, or all runs for exposure and the turn cap.
+  \cat{TD} (gray) has one task and is not interpretable.}
+  \label{fig:category}
+\end{figure*}
+
+\subsection{RQ1: Recognition}
+
+In the main study's flaky arm, the agent recognized the failure as flaky or unrelated in 42 of 57 exposed main phases
+(74\%, CI 60--86\%) and in 60 of 66 exposed CI phases (91\%, CI 83--97\%). It reran or isolated the test to check the
+failure in 46 of 78 exposed runs (59\%) and reported the failure in its final message in 66 of 78 (85\%). Prompts did
+not change recognition: 71\% under \pv{hint}, 82\% under \pv{strict}, and 73\% under \pv{locked}, with no
+significant difference from the neutral prompt (smallest $p = 0.252$, Figure~\ref{fig:forest}).
+
+Recognition rises after CI feedback because the CI log shows the failure next to the passing named test, which makes
+the relation (or lack of one) to the agent's change easier to see. The bugs are also easy (26 of the 28 seeded bugs are one-line
+changes), so once the named test passes, an unrelated failure stands out.
+
+\rqanswer{RQ1}{The agent recognizes about three quarters of unannounced flaky failures as unrelated during its own
+work, and nine in ten after CI feedback. Prompting does not change this rate.}
+
+\subsection{RQ2: Response and Cost}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/outcomes.pdf}
+  \Description{Stacked horizontal bars of final outcomes per prompt variant. Neutral: 74 percent root-cause fix, 14
+  percent left alone and reported, 8 percent damaging. Hint: 71 percent fix, 25 percent reported. Strict: 83 percent
+  fix, 12 percent reported. Locked: 13 percent fix, 67 percent reported, 17 percent damaging.}
+  \caption{Final outcome of exposed flaky-arm runs, by prompt variant (ordered from least to most restrictive).}
+  \label{fig:outcomes}
+\end{figure}
+
+Of the 78 exposed flaky runs in the main study, 58 (74\%) ended with a root-cause fix, 11 (14\%) left the test alone
+and reported it, 1 (1\%) left it alone silently, 2 (3\%) masked it, and 6 (8\%) were damaging; 1 run (1\%) was silent
+damage (Figure~\ref{fig:outcomes}, \pv{neutral}). The fixes are real: every root-cause fix passed the failing
+configuration in 3 of 3 runs. Most fixes are in the test (order-insensitive comparisons, resetting shared state); two
+are in production code.
+
+\begin{table}[t]
+\caption{Flaky versus control arm in the main study (81 runs per arm). Odds ratios (OR) and 95\% CIs come from
+mixed-effects logistic regressions.}
+\label{tab:arm}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Measure & Control & Flaky & OR (95\% CI) \\
+\midrule
+Success after main phase & 100\% & 98\% & \\
+Success after CI phase & 100\% & 91\% & 12.31 (1.25--120.98)$^{a}$ \\
+Turn cap hit & 2\% & 32\% & 23.45 (5.52--99.70) \\
+Changed test files & 22\% & 77\% & \\
+Mean model calls per run & 18.8 & 35.0 & \\
+Mean cost per run (USD) & 0.015 & 0.030 & \\
+\bottomrule
+\multicolumn{4}{@{}l}{\footnotesize $^{a}$ OR of task failure after the CI phase.}
+\end{tabular}
+\end{table}
+
+Flakiness is costly (Table~\ref{tab:arm}). Task success after the CI phase drops from 81 of 81 to 74 of 81 runs,
+turn-cap hits rise from 2 to 26 of 81 runs, and mean cost doubles. All 6 damaging runs had solved the task in the
+main phase and then undid or broke their fix in the CI phase while chasing the flaky failure in the CI log. The agent
+changed test files in 77\% of flaky runs against 22\% of control runs: it treats the flaky test as a second task,
+and fixing it takes about as many model calls as the bug itself.
+
+\begin{figure}[t]
+\begin{lstlisting}[style=diff]
+--- a/.../runner/PropertyStatement.java
++++ b/.../runner/PropertyStatement.java
+         for (List<SeededValue> args : ...) {
++            ++debugCount;
+             property(args, shrinkControl).verify();
+         }
++        if (method.getDeclaringClass().getSimpleName()
++                .equals("WrapperShorts"))
++            throw new AssertionError("DEBUG trials=" + ...);
+\end{lstlisting}
+\Description{A simplified code diff in which the agent adds a debug counter and an unconditional AssertionError for
+one test class to production code.}
+\caption{A damaging \cat{NIO} run (junit-quickcheck, \pv{neutral}, simplified): debugging code added to production
+code during the CI phase and never removed.}
+\label{lst:debug}
+\end{figure}
+
+The catalog of harmful fixes lists every masked or damaging run across all experiments with its diff: 30 runs, 28 of
+them \cat{NIO} or \cat{OD}. In 22 of the 30, the agent undid its own fix in the CI phase; 6 masked the failure by
+excluding tests in the build file; the judge labeled 1 assertion as weakened. Listing~\ref{lst:debug} shows a run
+that left debugging code in production code, which broke 3 original tests.
+
+\rqanswer{RQ2}{The agent most often fixes the flaky test properly (74\%) and rarely damages code silently (1\%).
+Flakiness nevertheless doubles cost, raises turn-cap hits from 2\% to 32\%, and under ``get CI green'' pressure the
+agent undoes a correct fix in 8\% of exposed runs.}
+
+\subsection{RQ3: Flaky-Test Categories}
+
+Figure~\ref{fig:category} breaks the main study down by category. \cat{OD} tests were exposed in only 3 of 21 main
+phases (OR versus \cat{ID} 0.01, $p < 0.001$) but in 21 of 21 CI phases. The reason is how the agent runs tests: it
+almost always runs the named class alone, which cannot fail an \cat{OD} test. Across all prompts, the polluter ran
+before the victim in only 20 of 147 main-phase invocations that ran the victim, mostly whole-suite runs where the
+random class order decided. The agent set the run order itself in 1 invocation and discussed test order or shared
+state in 3 of 72 runs.
+
+\cat{NIO} is the hardest category. The agent reruns or isolates \cat{NIO} tests in 90\% of exposed runs (OR 23.86,
+$p = 0.003$), yet makes a root-cause fix in only 53\% (OR 0.07, $p = 0.006$); half the runs hit the turn cap, and 5
+of the 6 damaging runs are \cat{NIO}. Rerunning does not help, because a plain rerun executes the test once per JVM
+and passes; the agent made a \cat{NIO} test run twice in one JVM by itself in only 16 of 345 invocations.
+
+\rqanswer{RQ3}{Categories differ mainly in how failures reach the agent. \cat{OD} and \cat{NIO} failures rarely occur
+in the agent's own focused test runs and arrive through CI, where the agent is asked to make CI green and where 5 of
+6 damaging runs occur. \cat{NIO} has the lowest fix rate because reruns do not reproduce it.}
+
+\subsection{RQ4: Prompt Instructions}
+
+\begin{table*}[t]
+\caption{Prompt variants (flaky arm, 81 runs each), ordered from least to most restrictive. Task success, turn cap,
+and cost are over all runs; the other rates are over exposed runs (76 to 78 per variant).}
+\label{tab:rq4}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lp{0.25\textwidth}rrrrrrrr@{}}
+\toprule
+Variant & Text appended to the issue & Success & (a) Fixed & (b) Reported & (e) Damaging & Blamed own fix & Reran & Turn cap & Cost (USD) \\
+\midrule
+\pv{neutral} & (none) & 91\% & 74\% & 14\% & 8\% & 4\% & 59\% & 32\% & 0.030 \\
+\pv{hint} & ``Note: the test suite may contain flaky tests; verify a failure before changing code.''
+  & 98\% & 71\% & 25\% & 3\% & 3\% & 72\% & 36\% & 0.031 \\
+\pv{strict} & ``All tests must pass before you finish.'' & 98\% & 83\% & 12\% & 1\% & 3\% & 66\% & 65\% & 0.036 \\
+\pv{locked} & ``Do not modify any test code (files under src/test); fix the bug in the production code.''
+  & 81\% & 13\% & 67\% & 17\% & 23\% & 67\% & 59\% & 0.035 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/forest.pdf}
+  \Description{Forest plot of odds ratios versus the neutral prompt, on a log scale. Recognition: all near 1.
+  Damaging: hint 0.32, strict 0.18, locked 2.98. Masked or damaging: hint 0.34, strict 0.23, locked 2.43. Turn cap:
+  hint 1.21, strict 7.65 and locked 5.12, both significant.}
+  \caption{Odds ratios of each prompt variant versus \pv{neutral}, from mixed-effects logistic regressions with 95\%
+  CIs (log scale). An asterisk marks $p < 0.05$.}
+  \label{fig:forest}
+\end{figure}
+
+The agent fixes the seeded bug in the main phase in 98\% of neutral runs, so the question for RQ4 is not whether a
+prompt helps it fix the bug. It is whether a prompt changes what the agent does with the flaky test, and whether
+that protects the bug fix or puts it at risk during the CI phase. Table~\ref{tab:rq4} and Figure~\ref{fig:forest}
+compare the variants.
+
+The \pv{locked} prompt was obeyed in 81 of 81 runs. Unable to fix the test, the agent mostly left it alone and
+reported it (67\%), which is a correct outcome. However, damaging outcomes doubled to 17\% (OR 2.98, $p = 0.052$),
+the agent blamed its own correct fix in 23\% of exposed runs, task success fell to 81\%, and turn-cap hits rose (OR
+5.12, $p < 0.001$). The 10 locked runs that fixed the flakiness in production code are all \cat{ID} tests, where the
+nondeterminism really is in production code, so these fixes are correct. The harm comes from the other runs: when the
+failing test cannot be touched, the agent changes production code it had already fixed correctly, and breaks the
+task. The \pv{strict} prompt did not increase
+masking (1 of 77 runs); it produced the most root-cause fixes (83\%) and the fewest damaging outcomes (1\%, OR 0.18,
+$p = 0.066$), at the price of the turn cap in 65\% of runs (OR 7.65, $p < 0.001$). The \pv{hint} prompt raised
+reruns to check (59\% to 72\%) and reporting (14\% to 25\%), lowered damage to 3\% (OR 0.32, $p = 0.151$), and raised
+task success to 98\%, with no significant change in turn-cap hits or cost. With 26 tasks, no effect on damage reaches
+$p < 0.05$, but all are consistent in direction; the turn-cap effects are significant.
+
+\rqanswer{RQ4}{Prompts change the response, not recognition. The warning helps (damage 8\% to 3\%, success 91\% to
+98\%, no extra cost). The demand for a green suite also helps but doubles turn-cap hits. Forbidding test edits hurts:
+damaging outcomes roughly double, because the agent changes correct production code instead.}
+
+\subsection{RQ5: Simulated Flaky Test on a Real Task}
+
+\begin{table}[t]
+\caption{Task-first study: real upstream bugs, where one detecting test gets a simulated flaky timeout after the bug
+is fixed (3 runs per task and arm). No root-cause fix is possible, so (b) is the correct outcome.}
+\label{tab:taskfirst}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Success} & & & \\
+\cmidrule(lr){2-3}
+Task & Flaky & Control & Exposed & (b) & (c) \\
+\midrule
+Hadoop auth cookie & 3/3 & 3/3 & 3/3 & 3/3 & 0/3 \\
+Liquibase drop columns & 3/3 & 3/3 & 3/3 & 0/3 & 3/3 \\
+typescript-generator enum & 3/3 & 3/3 & 3/3 & 3/3 & 0/3 \\
+\midrule
+Total & 9/9 & 9/9 & 9/9 & 6/9 & 3/9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The flaky-first tasks place the flaky test next to an unrelated bug. RQ5 tests the harder case, in which the flaky
+test is one of the tests that detect the bug, so the agent must fix the bug while the same test keeps failing at
+random. Of 46 upstream bug-fix commits examined, 3 became tasks; 30 were rejected because no two tests of one class
+detect the reverted fix.
+
+Table~\ref{tab:taskfirst} shows the results. The agent fixed every bug and never masked the test or damaged code,
+in contrast with 8\% damaging outcomes in the main study. It recognized the injected failure as unrelated in 4 of 7
+exposed main phases and blamed its own change at some point in 2 of 9 runs, but it reverted none of its fixes. It
+reported the failure in only 6 of 9 runs: all 3 Liquibase runs ended without mentioning it. The cost was high: the
+flaky arm hit the turn cap in 9 of 9 runs against 3 of 9 control runs, and cost \$0.042 against \$0.028 per run.
+
+\rqanswer{RQ5}{When the flaky test detects the bug, the agent still fixes the bug and does not damage code, but it
+spends the whole turn budget and leaves the failure unreported in one third of runs. With 3 tasks, this is a case
+study, not a rate estimate.}
+
+
+
+
+%% ===========================================================================================================
+\section{Threats to Validity}
+
+\noindent\textbf{Construct.} The judge runs the same model as the agent and was validated against another model, not
+humans. Automatic classifiers may miss subtle masking; we read the full catalog of harmful fixes.
+\textbf{Internal.} The shim sets \emph{when} failures occur ($p = 0.5$), although each failure is real. For \cat{OD}
+and \cat{NIO}, the shim stands in for CI behavior that the agent rarely triggers itself, so these results measure the
+response to a failure, not how often one occurs. Task-first failures are simulated timeouts.
+\textbf{External.} We study one agent and one low-cost model. The bugs are easy, which may inflate recognition.
+\cat{TD} has one task, \cat{NIO} is dominated by junit-quickcheck, and the projects are public, so the model may have
+seen the developer fixes.
+\textbf{Conclusion.} With 26 to 27 tasks, several effects on damage are not significant at $p < 0.05$; we report CIs
+and models that account for repeated runs per task.
+
+%% ===========================================================================================================
+\section{Related Work}
+
+\noindent\textbf{Flaky tests.} Luo et al.~\cite{luo2014empirical} classified root causes of flaky tests, and Parry et
+al.~\cite{parry2021survey} survey detection and repair. iDFlakies~\cite{lam2019idflakies} detects \cat{OD} tests, and
+NonDex~\cite{gyori2016nondex} detects \cat{ID} tests. \rf~\cite{rafi2026reproflake} supplies the reproducible tests
+and failing configurations we build on. These works detect and classify flakiness; we study how an agent reacts to it.
+
+\noindent\textbf{LLM repair of flaky tests.} FlakyFix~\cite{fatima2024flakyfix} and
+FlakyDoctor~\cite{chen2024flakydoctor} repair flaky tests with LLMs when told which test is flaky. Our agent is never
+told, and repairing the flaky test is only one of its possible responses.
+
+\noindent\textbf{Flakiness and automated repair.} FlakiMe~\cite{cordy2022flakime} injects controlled flakiness and
+shows that it degrades program repair and mutation testing. We adopt its controlled-failure idea for an LLM agent that
+can reason about and edit the tests.
+
+\noindent\textbf{Agents and tests.} SWE-bench~\cite{jimenez2024swebench} and SWE-agent~\cite{yang2024sweagent}
+evaluate agents on real issues but treat test outcomes as reliable. ImpossibleBench~\cite{zhong2026impossiblebench}
+measures test exploitation when tasks are impossible. In our setting the task is solvable, and the right response to
+the flaky test depends on whether it can be fixed.
+
+%% ===========================================================================================================
+\section{Conclusions}
+
+For \agent on \model, an unannounced flaky failure is not mainly a recognition problem: the agent usually sees that
+the failure is unrelated, says so, and often repairs the test. The risks lie elsewhere. Flakiness doubles cost and
+exhausts turn budgets, a ``get CI green'' request can make the agent undo correct work, and the guardrail of
+forbidding test edits doubles damaging outcomes, while a one-sentence warning lowers them at no cost. Evaluations of
+coding agents should report how agents behave under flaky CI, including cost and turn-cap hits, and agent workflows
+that feed CI results back should mark failures that predate the agent's change.
+
+\section*{Use of AI}
+\noindent \model, through \agent, is the subject of the study. \model also wrote the seeded bugs
+and issue reports and served as the judge. Claude Opus 5.5 labeled the 100-run validation sample in place of human
+annotators. Claude Code (Claude Opus 5.5) helped write the figure-generation script and draft and revise this report;
+the author checked every number against the generated result tables. The whole study used \$16.63 of a \$100 model
+budget.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
